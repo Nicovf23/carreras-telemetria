@@ -146,7 +146,7 @@ export function AdminRaces() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Carreras</h1>
+        <h1 className="display text-3xl font-extrabold">Carreras</h1>
         <button className="btn-primary" onClick={() => setCreating(true)}>
           + Nueva carrera
         </button>
@@ -158,7 +158,7 @@ export function AdminRaces() {
         <div className="panel overflow-x-auto">
           <table className="w-full min-w-[700px] text-sm">
             <thead className="muted text-left text-[11px] uppercase">
-              <tr className="border-b border-slate-200 dark:border-ink-700">
+              <tr className="border-b border-neutral-200 dark:border-tv-700">
                 <th className="px-4 py-2">Carrera</th>
                 <th className="px-4 py-2">Estado</th>
                 <th className="px-4 py-2">Fecha</th>
@@ -168,9 +168,9 @@ export function AdminRaces() {
             </thead>
             <tbody>
               {races.map((r) => (
-                <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50 dark:border-ink-800 dark:hover:bg-ink-800">
+                <tr key={r.id} className="border-b border-neutral-100 hover:bg-neutral-50 dark:border-tv-800 dark:hover:bg-tv-800">
                   <td className="px-4 py-3">
-                    <Link to={`/admin/carreras/${r.id}`} className="font-semibold hover:text-brand-500 hover:underline">
+                    <Link to={`/admin/carreras/${r.id}`} className="font-semibold hover:text-gold-600 dark:hover:text-gold-400 hover:underline">
                       {r.name}
                     </Link>{' '}
                     <DemoBadge mode={r.mode} />

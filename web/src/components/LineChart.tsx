@@ -90,14 +90,14 @@ export function LineChart({
         </defs>
         {geo.ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={geo.sy(t)} y2={geo.sy(t)} className="stroke-slate-200 dark:stroke-ink-700" strokeDasharray="3 3" />
-            <text x={PAD.l - 6} y={geo.sy(t) + 4} textAnchor="end" className="fill-slate-500 text-[11px] dark:fill-ink-400">
+            <line x1={PAD.l} x2={W - PAD.r} y1={geo.sy(t)} y2={geo.sy(t)} className="stroke-slate-200 dark:stroke-tv-700" strokeDasharray="3 3" />
+            <text x={PAD.l - 6} y={geo.sy(t) + 4} textAnchor="end" className="fill-slate-500 text-[11px] dark:fill-tv-400">
               {yFormat(t)}
             </text>
           </g>
         ))}
         {geo.xticks.map((t, i) => (
-          <text key={t} x={geo.sx(t)} y={H - 6} textAnchor={i === 0 ? 'start' : i === geo.xticks.length - 1 ? 'end' : 'middle'} className="fill-slate-500 text-[11px] dark:fill-ink-400">
+          <text key={t} x={geo.sx(t)} y={H - 6} textAnchor={i === 0 ? 'start' : i === geo.xticks.length - 1 ? 'end' : 'middle'} className="fill-slate-500 text-[11px] dark:fill-tv-400">
             {xFormat(t)}
           </text>
         ))}
@@ -105,7 +105,7 @@ export function LineChart({
         <path d={geo.line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />
         {h && (
           <g>
-            <line x1={geo.sx(h.x)} x2={geo.sx(h.x)} y1={PAD.t} y2={H - PAD.b} className="stroke-slate-400 dark:stroke-ink-400" />
+            <line x1={geo.sx(h.x)} x2={geo.sx(h.x)} y1={PAD.t} y2={H - PAD.b} className="stroke-slate-400 dark:stroke-tv-400" />
             <circle cx={geo.sx(h.x)} cy={geo.sy(h.y)} r={4} fill={color} stroke="#fff" strokeWidth={2} />
             <text x={Math.min(geo.sx(h.x) + 8, W - 140)} y={PAD.t + 12} className="fill-slate-800 text-[12px] font-semibold dark:fill-slate-100">
               {yFormat(h.y)} {yLabel} · {xFormat(h.x)}

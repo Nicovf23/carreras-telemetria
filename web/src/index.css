@@ -4,11 +4,34 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Paleta del producto (tokens). Contraste comprobado ≥ 4.5:1 para texto normal. */
+/*
+ * Estilo "transmisión de TV": negro carbón, tipografía condensada, amarillo para el líder,
+ * sin esquinas redondeadas. Contraste comprobado ≥ 4.5:1 para texto normal.
+ */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
+  /* Neutros de la interfaz */
+  --color-tv-950: #0a0a0b;
+  --color-tv-900: #0f0f10;
+  --color-tv-850: #151517;
+  --color-tv-800: #1c1c1f;
+  --color-tv-700: #2a2a2d;
+  --color-tv-600: #3a3a3f;
+  --color-tv-400: #8d8d93;
+  --color-tv-300: #a3a3a9;
+
+  /* Acento amarillo (líder, acciones). gold-700: texto sobre fondo claro */
+  --color-gold-400: #ffdd55;
+  --color-gold-500: #ffd21f;
+  --color-gold-600: #e6bc00;
+  --color-gold-700: #7a5c00;
+
+  --color-onair: #e10600;
+
+  /* Tokens del MAPA: se conservan tal cual para no cambiar su diseño */
   --color-ink-950: #070c17;
   --color-ink-900: #0b1220;
   --color-ink-850: #0f1829;
@@ -17,7 +40,6 @@
   --color-ink-600: #2a3b5a;
   --color-ink-400: #7d8cab;
   --color-ink-300: #a7b3cb;
-
   --color-brand-500: #2f6bff;
   --color-brand-600: #1f57e6;
   --color-brand-400: #5b8cff;
@@ -35,47 +57,65 @@ body,
 }
 
 body {
-  @apply bg-slate-100 text-slate-900 antialiased dark:bg-ink-900 dark:text-slate-100;
-  font-feature-settings: 'tnum' 1, 'cv11' 1;
+  @apply bg-white text-neutral-900 antialiased dark:bg-tv-900 dark:text-neutral-100;
+  font-feature-settings: 'tnum' 1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 @utility panel {
-  @apply rounded-xl border border-slate-200 bg-white shadow-sm dark:border-ink-700 dark:bg-ink-850 dark:shadow-none;
+  @apply border border-neutral-200 bg-white dark:border-tv-700 dark:bg-tv-850;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-[15px] font-semibold uppercase tracking-wider transition
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 disabled:cursor-not-allowed disabled:opacity-50;
+  font-family: var(--font-display);
 }
 @utility btn-primary {
-  @apply btn bg-brand-500 text-white hover:bg-brand-600;
+  @apply btn bg-gold-500 text-black hover:bg-gold-600;
 }
 @utility btn-secondary {
-  @apply btn border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-ink-600 dark:bg-ink-800 dark:text-slate-100 dark:hover:bg-ink-700;
+  @apply btn border border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 dark:border-tv-600 dark:bg-tv-800 dark:text-neutral-100 dark:hover:bg-tv-700;
 }
 @utility btn-danger {
-  @apply btn bg-red-600 text-white hover:bg-red-700;
+  @apply btn bg-onair text-white hover:bg-red-700;
 }
 @utility btn-ghost {
-  @apply btn text-slate-600 hover:bg-slate-100 dark:text-ink-300 dark:hover:bg-ink-800;
+  @apply btn text-neutral-600 hover:bg-neutral-100 dark:text-tv-300 dark:hover:bg-tv-800;
 }
 
 @utility input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400
-    focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30
-    dark:border-ink-600 dark:bg-ink-800 dark:text-slate-100 dark:placeholder:text-ink-400;
+  @apply w-full border border-neutral-300 bg-white px-3 py-2 text-[15px] text-neutral-900 placeholder:text-neutral-400
+    focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/30
+    dark:border-tv-600 dark:bg-tv-800 dark:text-neutral-100 dark:placeholder:text-tv-400;
 }
 @utility label {
-  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-ink-300;
+  @apply mb-1 block text-[13px] font-semibold uppercase tracking-widest text-neutral-500 dark:text-tv-300;
+  font-family: var(--font-display);
 }
 @utility muted {
-  @apply text-slate-500 dark:text-ink-300;
+  @apply text-neutral-500 dark:text-tv-300;
 }
 @utility tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* Marcadores de ciclistas en el mapa */
+/*
+ * ---------- MAPA: estilos congelados (no cambiar con el rediseño) ----------
+ * La tipografía se fija con la pila anterior para que no herede la nueva.
+ */
 .rider-marker {
   background: transparent;
   border: 0;
@@ -87,7 +127,7 @@ body {
   padding: 2px 6px 2px 3px;
   border-radius: 999px;
   color: #fff;
-  font: 700 12px/1 var(--font-sans);
+  font: 700 12px/1 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   border: 2px solid #fff;
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
   white-space: nowrap;
@@ -125,13 +165,21 @@ body {
 }
 
 .leaflet-container {
-  font-family: var(--font-sans);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background: #0b1220;
 }
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   @apply dark:bg-ink-800 dark:text-slate-100;
 }
+/* El contenedor del mapa conserva su tipografía y sus esquinas redondeadas */
+.map-frozen,
+.map-frozen button {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+/* ----------------------------------------------------------------------------- */
 
 @keyframes pulse-dot {
   0%,

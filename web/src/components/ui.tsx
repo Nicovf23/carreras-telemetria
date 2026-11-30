@@ -14,11 +14,11 @@ const FRESH_COLOR: Record<Freshness, string> = {
   delayed: 'bg-delayed',
   stale: 'bg-stale',
   lost: 'bg-lost',
-  none: 'bg-slate-400 dark:bg-ink-600',
+  none: 'bg-slate-400 dark:bg-tv-600',
 };
 
 export function FreshnessDot({ f, className = '' }: { f: Freshness; className?: string }) {
-  return <span className={`inline-block size-2.5 shrink-0 rounded-full ${FRESH_COLOR[f]} ${f === 'live' ? 'pulse-dot' : ''} ${className}`} aria-hidden />;
+  return <span className={`inline-block size-2.5 shrink-0 ${FRESH_COLOR[f]} ${f === 'live' ? 'pulse-dot' : ''} ${className}`} aria-hidden />;
 }
 
 export function FreshnessBadge({ f, detail }: { f: Freshness; detail?: string }) {
@@ -30,29 +30,22 @@ export function FreshnessBadge({ f, detail }: { f: Freshness; detail?: string })
   );
 }
 
+/** Rótulo de estado en bloque recto, como los de una retransmisión. */
 export function RaceStatusBadge({ status }: { status: RaceStatus }) {
   const cls: Record<RaceStatus, string> = {
-    live: 'bg-live/15 text-green-700 dark:text-green-300 ring-live/40',
-    scheduled: 'bg-brand-500/10 text-brand-600 dark:text-brand-400 ring-brand-500/30',
-    finished: 'bg-slate-500/10 text-slate-600 dark:text-ink-300 ring-slate-400/30',
-    draft: 'bg-slate-500/10 text-slate-600 dark:text-ink-300 ring-slate-400/30',
-    cancelled: 'bg-red-500/10 text-red-700 dark:text-red-300 ring-red-500/30',
+    live: 'bg-onair text-white',
+    scheduled: 'bg-neutral-900 text-white dark:bg-white dark:text-black',
+    finished: 'bg-neutral-200 text-neutral-800 dark:bg-tv-700 dark:text-neutral-100',
+    draft: 'bg-neutral-200 text-neutral-800 dark:bg-tv-700 dark:text-neutral-100',
+    cancelled: 'bg-neutral-200 text-red-800 dark:bg-tv-700 dark:text-red-300',
   };
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${cls[status]}`}>
-      {status === 'live' && <FreshnessDot f="live" />}
-      {RACE_STATUS_LABEL[status]}
-    </span>
-  );
+  return <span className={`display inline-flex items-center px-2.5 py-1 text-[13px] font-bold leading-none ${cls[status]}`}>{RACE_STATUS_LABEL[status]}</span>;
 }
 
 export function DemoBadge({ mode }: { mode: RaceMode }) {
   if (mode !== 'demo') return null;
   return (
-    <span
-      className="inline-flex items-center rounded-md bg-amber-400 px-2 py-0.5 text-xs font-black tracking-widest text-amber-950"
-      title="Carrera de demostración: participantes y telemetría simulados"
-    >
+    <span className="display inline-flex items-center bg-gold-500 px-2.5 py-1 text-[13px] font-bold leading-none text-black" title="Carrera de demostración: participantes y telemetría simulados">
       DEMO
     </span>
   );
@@ -60,22 +53,19 @@ export function DemoBadge({ mode }: { mode: RaceMode }) {
 
 export function DemoBanner() {
   return (
-    <div role="note" className="border-b border-amber-500/40 bg-amber-400/15 px-4 py-2 text-center text-sm text-amber-900 dark:text-amber-200">
-      <strong className="font-bold">MODO DEMO</strong> · Participantes ficticios y telemetría simulada. Ningún dato de esta carrera es real ni
-      oficial.
+    <div role="note" className="border-b border-gold-500 bg-gold-500 px-4 py-1.5 text-center text-sm font-medium text-black">
+      <strong className="display font-bold">Modo demo</strong> · Participantes ficticios y telemetría simulada. Ningún dato de esta carrera es real ni oficial.
     </div>
   );
 }
 
-export function Stat({ label, value, sub, icon }: { label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode }) {
+/** Celda de la franja de datos: rótulo pequeño en mayúsculas y cifra grande condensada. */
+export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="panel flex items-center gap-3 px-4 py-3">
-      {icon && <div className="hidden text-brand-500 sm:block dark:text-brand-400">{icon}</div>}
-      <div className="min-w-0">
-        <div className="tnum truncate text-lg font-bold leading-tight sm:text-xl">{value}</div>
-        <div className="muted truncate text-xs">{label}</div>
-        {sub && <div className="muted truncate text-[11px]">{sub}</div>}
-      </div>
+    <div className="min-w-0 border-b border-r border-neutral-200 px-5 py-3 dark:border-tv-700">
+      <div className="display truncate text-[13px] font-semibold text-neutral-500 dark:text-tv-300">{label}</div>
+      <div className="tnum truncate font-[family-name:var(--font-display)] text-3xl font-bold leading-tight sm:text-4xl">{value}</div>
+      {sub && <div className="muted truncate text-xs">{sub}</div>}
     </div>
   );
 }
@@ -83,7 +73,7 @@ export function Stat({ label, value, sub, icon }: { label: string; value: ReactN
 export function Spinner({ label = 'Cargando…' }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-3 p-8 text-sm muted" role="status">
-      <span className="size-5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
+      <span className="size-5 animate-spin rounded-full border-2 border-gold-500 border-t-transparent" />
       {label}
     </div>
   );
@@ -91,7 +81,7 @@ export function Spinner({ label = 'Cargando…' }: { label?: string }) {
 
 export function ErrorBox({ children }: { children: ReactNode }) {
   return (
-    <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-800 dark:text-red-200">
+    <div role="alert" className=" border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-800 dark:text-red-200">
       {children}
     </div>
   );
@@ -110,7 +100,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     <dialog
       ref={ref}
       onClose={onClose}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/60 dark:border-ink-700 dark:bg-ink-850 dark:text-slate-100`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} border border-neutral-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/60 dark:border-tv-700 dark:bg-tv-850 dark:text-slate-100`}
     >
       {open && (
         <div className="p-5">

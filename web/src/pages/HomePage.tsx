@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { IconCalendar, IconMapPin, IconRoute, IconUsers } from '../components/icons';
 import { PublicLayout } from '../components/Layout';
 import { DemoBadge, ErrorBox, RaceStatusBadge, Spinner } from '../components/ui';
 import { api } from '../lib/api';
@@ -11,40 +10,30 @@ function RaceCard({ r }: { r: RaceSummary }) {
   return (
     <Link
       to={`/carreras/${r.slug}`}
-      className="panel group flex flex-col gap-3 p-5 transition hover:-translate-y-0.5 hover:border-brand-500/60 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-brand-500"
+      className="panel group flex flex-col gap-3 p-5 transition-colors hover:border-gold-500 focus-visible:outline-2 focus-visible:outline-gold-500"
     >
       <div className="flex items-center gap-2">
         <RaceStatusBadge status={r.status} />
         <DemoBadge mode={r.mode} />
       </div>
-      <h3 className="text-lg font-bold leading-snug group-hover:text-brand-500">{r.name}</h3>
-      <dl className="muted grid gap-1.5 text-sm">
-        <div className="flex items-center gap-2">
-          <IconCalendar className="size-4 shrink-0" />
-          <dt className="sr-only">Fecha</dt>
-          <dd>{formatDate(r.startedAt ?? r.scheduledStart, r.timezone)}</dd>
-        </div>
+      <h3 className="display text-2xl font-bold leading-tight">{r.name}</h3>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
+        <dt className="display text-[13px] text-neutral-500 dark:text-tv-300">Fecha</dt>
+        <dd>{formatDate(r.startedAt ?? r.scheduledStart, r.timezone)}</dd>
         {r.location && (
-          <div className="flex items-center gap-2">
-            <IconMapPin className="size-4 shrink-0" />
-            <dt className="sr-only">Lugar</dt>
+          <>
+            <dt className="display text-[13px] text-neutral-500 dark:text-tv-300">Lugar</dt>
             <dd className="truncate">{r.location}</dd>
-          </div>
+          </>
         )}
-        <div className="flex items-center gap-4">
-          <span className="flex items-center gap-2">
-            <IconRoute className="size-4" />
-            {r.routeLengthM ? formatKm(r.routeLengthM * r.laps) : 'Recorrido por definir'}
-            {r.laps > 1 && ` · ${r.laps} vueltas`}
-          </span>
-          <span className="flex items-center gap-2">
-            <IconUsers className="size-4" />
-            {r.participantCount ?? 0}
-          </span>
-        </div>
+        <dt className="display text-[13px] text-neutral-500 dark:text-tv-300">Recorrido</dt>
+        <dd>
+          {r.routeLengthM ? formatKm(r.routeLengthM * r.laps) : 'Por definir'}
+          {r.laps > 1 && ` · ${r.laps} vueltas`} · {r.participantCount ?? 0} ciclistas
+        </dd>
       </dl>
-      <span className="mt-auto text-sm font-semibold text-brand-600 dark:text-brand-400">
-        {r.status === 'live' ? 'Seguir en directo →' : r.status === 'finished' ? 'Ver resultados →' : 'Ver carrera →'}
+      <span className="display mt-auto text-[15px] font-bold text-gold-700 group-hover:underline dark:text-gold-400">
+        {r.status === 'live' ? 'Seguir en directo' : r.status === 'finished' ? 'Ver resultados' : 'Ver carrera'} →
       </span>
     </Link>
   );
@@ -52,12 +41,15 @@ function RaceCard({ r }: { r: RaceSummary }) {
 
 function Section({ title, races, empty }: { title: string; races: RaceSummary[]; empty: string }) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-ink-300">{title}</h2>
+    <section className="space-y-4">
+      <h2 className="display flex items-center gap-3 text-2xl font-extrabold">
+        <span className="h-6 w-1.5 bg-gold-500" aria-hidden />
+        {title}
+      </h2>
       {races.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{races.map((r) => <RaceCard key={r.id} r={r} />)}</div>
       ) : (
-        <p className="muted text-sm">{empty}</p>
+        <p className="muted text-[15px]">{empty}</p>
       )}
     </section>
   );
@@ -78,16 +70,13 @@ export function HomePage() {
 
   return (
     <PublicLayout>
-      <div className="bg-gradient-to-b from-brand-500/10 to-transparent">
+      <div className="border-b border-neutral-200 dark:border-tv-700">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Sigue cada carrera en tiempo real</h1>
-          <p className="muted mt-2 max-w-2xl">
-            Posición GPS de cada ciclista, clasificación en vivo con diferencias medidas en los puntos de control, velocidad y estado de los
-            dispositivos de seguimiento.
-          </p>
+          <h1 className="display text-5xl font-extrabold leading-none sm:text-6xl">Carreras</h1>
+          <p className="mt-3 max-w-2xl text-[17px] text-neutral-600 dark:text-tv-300">Posiciones, tiempos y diferencias de cada ciclista, al momento.</p>
         </div>
       </div>
-      <div className="mx-auto max-w-6xl space-y-10 px-4 pb-12">
+      <div className="mx-auto max-w-6xl space-y-12 px-4 py-10">
         {error && <ErrorBox>No se pudieron cargar las carreras: {error}</ErrorBox>}
         {!races && !error && <Spinner />}
         {races && (

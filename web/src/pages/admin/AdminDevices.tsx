@@ -26,11 +26,11 @@ function TokenModal({ token, onClose }: { token: string | null; onClose: () => v
   return (
     <Modal open={!!token} onClose={onClose} title="Credencial del dispositivo">
       <div className="space-y-3 text-sm">
-        <div className="rounded-lg border border-amber-500/40 bg-amber-400/15 px-3 py-2 text-amber-900 dark:text-amber-200">
+        <div className=" border border-amber-500/40 bg-amber-400/15 px-3 py-2 text-amber-900 dark:text-amber-200">
           Guarda este token ahora: <strong>no se volverá a mostrar</strong>. El servidor solo almacena su huella (hash). Grábalo en el firmware o en la
           configuración segura del dispositivo; no lo incluyas en el código fuente ni en repositorios.
         </div>
-        <code className="block break-all rounded-lg bg-slate-100 p-3 font-mono text-xs dark:bg-ink-900">{token}</code>
+        <code className="block break-all bg-slate-100 p-3 font-mono text-xs dark:bg-tv-900">{token}</code>
         <p className="muted text-xs">
           Uso: cabecera <code>Authorization: Bearer &lt;token&gt;</code> en <code>POST /api/v1/telemetry</code>.
         </p>
@@ -100,7 +100,7 @@ export function AdminDevices() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Dispositivos</h1>
+        <h1 className="display text-3xl font-extrabold">Dispositivos</h1>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={showSim} onChange={(e) => setShowSim(e.target.checked)} /> Mostrar virtuales (DEMO)
@@ -117,7 +117,7 @@ export function AdminDevices() {
         <div className="panel overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead className="muted text-left text-[11px] uppercase">
-              <tr className="border-b border-slate-200 dark:border-ink-700">
+              <tr className="border-b border-neutral-200 dark:border-tv-700">
                 <th className="px-3 py-2">Serie</th>
                 <th className="px-3 py-2">Hardware</th>
                 <th className="px-3 py-2">Asignado a</th>
@@ -130,10 +130,10 @@ export function AdminDevices() {
             </thead>
             <tbody>
               {shown.map((d) => (
-                <tr key={d.id} className={`border-b border-slate-100 dark:border-ink-800 ${d.active ? '' : 'opacity-50'}`}>
+                <tr key={d.id} className={`border-b border-neutral-100 dark:border-tv-800 ${d.active ? '' : 'opacity-50'}`}>
                   <td className="px-3 py-2">
                     <span className="font-mono font-semibold">{d.serial}</span>
-                    {d.isSimulated && <span className="ml-2 rounded bg-amber-400 px-1.5 text-[10px] font-black text-amber-950">DEMO</span>}
+                    {d.isSimulated && <span className="display ml-2 bg-gold-500 px-1.5 text-[11px] font-bold text-black">DEMO</span>}
                     {!d.active && <span className="muted ml-2 text-xs">(desactivado)</span>}
                     {d.label && d.label !== d.serial && <div className="muted text-xs">{d.label}</div>}
                   </td>

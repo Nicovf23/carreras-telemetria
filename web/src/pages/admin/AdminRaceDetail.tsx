@@ -68,11 +68,11 @@ export function AdminRaceDetail() {
 
   return (
     <div className="space-y-4">
-      <Link to="/admin" className="text-sm text-brand-600 hover:underline dark:text-brand-400">
+      <Link to="/admin" className="text-sm text-gold-700 hover:underline dark:text-gold-400">
         ← Carreras
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold">{race.name}</h1>
+        <h1 className="display text-3xl font-extrabold">{race.name}</h1>
         <RaceStatusBadge status={race.status} />
         <DemoBadge mode={race.mode} />
         {race.status !== 'draft' && (
@@ -81,14 +81,14 @@ export function AdminRaceDetail() {
           </Link>
         )}
       </div>
-      <div className="flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-ink-700" role="tablist">
+      <div className="flex gap-1 overflow-x-auto border-b border-neutral-200 dark:border-tv-700" role="tablist">
         {TABS.map(([k, label]) => (
           <button
             key={k}
             role="tab"
             aria-selected={tab === k}
             onClick={() => setParams({ tab: k }, { replace: true })}
-            className={`whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium ${tab === k ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent muted hover:text-slate-900 dark:hover:text-white'}`}
+            className={`display whitespace-nowrap border-b-[3px] px-4 py-2 text-[16px] font-semibold ${tab === k ? 'border-gold-500 text-neutral-900 dark:text-white' : 'border-transparent muted hover:text-neutral-900 dark:hover:text-white'}`}
           >
             {label}
           </button>
@@ -139,7 +139,7 @@ function GeneralTab({ detail, reload }: { detail: Detail; reload: () => void }) 
         />
       </div>
       <div className="space-y-4">
-        {msg && (msg.ok ? <div className="rounded-lg bg-live/15 px-4 py-2 text-sm text-green-800 dark:text-green-200">{msg.text}</div> : <ErrorBox>{msg.text}</ErrorBox>)}
+        {msg && (msg.ok ? <div className=" bg-live/15 px-4 py-2 text-sm text-green-800 dark:text-green-200">{msg.text}</div> : <ErrorBox>{msg.text}</ErrorBox>)}
         {race.mode === 'demo' ? (
           <DemoControls raceId={race.id} onChange={reload} />
         ) : (
@@ -393,9 +393,9 @@ function RouteTab({ detail, reload }: { detail: Detail; reload: () => void }) {
   return (
     <div className="grid gap-4 xl:grid-cols-5">
       <div className="space-y-4 xl:col-span-3">
-        <RaceMap className="h-[460px]" route={race.route} checkpoints={detail.checkpoints} rows={[]} />
+        <RaceMap className="map-frozen h-[460px]" route={race.route} checkpoints={detail.checkpoints} rows={[]} />
         {err && <ErrorBox>{err}</ErrorBox>}
-        {info && <div className="rounded-lg bg-live/15 px-4 py-2 text-sm text-green-800 dark:text-green-200">{info}</div>}
+        {info && <div className=" bg-live/15 px-4 py-2 text-sm text-green-800 dark:text-green-200">{info}</div>}
       </div>
       <div className="space-y-4 xl:col-span-2">
         <div className="panel space-y-2 p-5">
@@ -411,10 +411,10 @@ function RouteTab({ detail, reload }: { detail: Detail; reload: () => void }) {
         </div>
         <div className="panel p-5">
           <h2 className="mb-2 font-semibold">Puntos de control</h2>
-          <ul className="divide-y divide-slate-100 text-sm dark:divide-ink-800">
+          <ul className="divide-y divide-slate-100 text-sm dark:divide-tv-800">
             {detail.checkpoints.map((c) => (
               <li key={c.id} className="flex items-center gap-2 py-2">
-                <span className={`size-2.5 rounded-full ${c.kind === 'start' ? 'bg-green-500' : c.kind === 'finish' ? 'bg-red-500' : 'bg-amber-500'}`} />
+                <span className={`size-2.5 ${c.kind === 'start' ? 'bg-green-500' : c.kind === 'finish' ? 'bg-red-500' : 'bg-amber-500'}`} />
                 <span className="flex-1">{c.name}</span>
                 <span className="tnum muted">km {(c.distanceM / 1000).toFixed(2)}</span>
                 {c.kind === 'split' && (
@@ -529,7 +529,7 @@ function ParticipantForm({ initial, categories, onSubmit }: { initial?: AdminPar
           </select>
         </div>
       </div>
-      <fieldset className="rounded-lg border border-slate-200 p-3 dark:border-ink-700">
+      <fieldset className=" border border-neutral-200 p-3 dark:border-tv-700">
         <legend className="label px-1">Datos privados (no se publican)</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           <input className="input" type="email" placeholder="Email" value={f.email} onChange={set('email')} />
@@ -595,7 +595,7 @@ function ParticipantsTab({ detail }: { detail: Detail }) {
         <div className="panel overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead className="muted text-left text-[11px] uppercase">
-              <tr className="border-b border-slate-200 dark:border-ink-700">
+              <tr className="border-b border-neutral-200 dark:border-tv-700">
                 <th className="px-3 py-2">Dorsal</th>
                 <th className="px-3 py-2">Nombre</th>
                 <th className="px-3 py-2">País</th>
@@ -605,16 +605,16 @@ function ParticipantsTab({ detail }: { detail: Detail }) {
                 <th className="px-3 py-2">Dispositivo</th>
                 <th className="px-3 py-2">Estado</th>
                 {/* Acciones fijas a la derecha: visibles aunque la tabla sea más ancha que la pantalla */}
-                <th className="sticky right-0 bg-white px-3 py-2 text-right dark:bg-ink-850">Acciones</th>
+                <th className="sticky right-0 bg-white px-3 py-2 text-right dark:bg-tv-850">Acciones</th>
               </tr>
             </thead>
             <tbody>
               {list.map((p) => (
-                <tr key={p.id} className="border-b border-slate-100 dark:border-ink-800">
+                <tr key={p.id} className="border-b border-neutral-100 dark:border-tv-800">
                   <td className="tnum px-3 py-2 font-semibold">{p.bib}</td>
                   <td className="px-3 py-2">
-                    <button className="text-left font-medium hover:text-brand-500 hover:underline" onClick={() => setEditing(p)} title="Editar participante">
-                      {p.firstName} {p.lastName} <span className="muted text-xs">✎</span>
+                    <button className="text-left font-medium hover:text-gold-600 dark:hover:text-gold-400 hover:underline" onClick={() => setEditing(p)} title="Editar participante">
+                      {p.firstName} {p.lastName}
                     </button>
                     {p.email && <div className="muted text-xs">{p.email}</div>}
                   </td>
@@ -636,7 +636,7 @@ function ParticipantsTab({ detail }: { detail: Detail }) {
                       ))}
                     </select>
                   </td>
-                  <td className="sticky right-0 whitespace-nowrap bg-white px-3 py-2 text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.3)] dark:bg-ink-850">
+                  <td className="sticky right-0 whitespace-nowrap bg-white px-3 py-2 text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.3)] dark:bg-tv-850">
                     {race.startedAt && (
                       <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setPassing(p)}>
                         Paso manual
@@ -745,7 +745,7 @@ function ImportModal({ open, raceId, onClose, onDone }: { open: boolean; raceId:
         <textarea className="input min-h-32 font-mono text-xs" value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={'dorsal;nombre;apellidos;equipo;pais\n1;Ana;Pérez;Club Ciclista;DO'} />
         {err && <ErrorBox>{err}</ErrorBox>}
         {res && (
-          <div className={`rounded-lg px-3 py-2 ${res.errors.length ? 'bg-red-500/10' : 'bg-live/15'}`}>
+          <div className={` px-3 py-2 ${res.errors.length ? 'bg-red-500/10' : 'bg-live/15'}`}>
             {res.total} filas · {res.valid} válidas · {res.errors.length} con errores{res.imported ? ` · ${res.imported} importadas` : ''}
             {res.errors.length > 0 && (
               <ul className="mt-2 max-h-40 list-disc overflow-auto pl-5 text-xs">
@@ -792,7 +792,7 @@ function PassingModal({ p, detail, onClose }: { p: AdminParticipant | null; deta
       <form onSubmit={submit} className="space-y-3 text-sm">
         <p className="muted">Un paso manual (juez) prevalece sobre el calculado por GPS. Registrar el paso por meta da la llegada al participante.</p>
         {err && <ErrorBox>{err}</ErrorBox>}
-        {ok && <div className="rounded-lg bg-live/15 px-3 py-2">Paso registrado.</div>}
+        {ok && <div className=" bg-live/15 px-3 py-2">Paso registrado.</div>}
         <select className="input" required value={cp} onChange={(e) => setCp(e.target.value)}>
           <option value="">Punto de control…</option>
           {detail.checkpoints
@@ -861,13 +861,13 @@ function DevicesTab({ detail }: { detail: Detail }) {
     <div className="space-y-3">
       <p className="muted text-sm">
         Asocia un dispositivo de telemetría a cada participante. Un dispositivo solo puede estar asignado a un participante a la vez; al reasignarlo se libera
-        el anterior. Registra dispositivos nuevos en <Link to="/admin/dispositivos" className="text-brand-600 underline dark:text-brand-400">Dispositivos</Link>.
+        el anterior. Registra dispositivos nuevos en <Link to="/admin/dispositivos" className="text-gold-700 underline dark:text-gold-400">Dispositivos</Link>.
       </p>
       {err && <ErrorBox>{err}</ErrorBox>}
       <div className="panel overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
           <thead className="muted text-left text-[11px] uppercase">
-            <tr className="border-b border-slate-200 dark:border-ink-700">
+            <tr className="border-b border-neutral-200 dark:border-tv-700">
               <th className="px-3 py-2">Dorsal</th>
               <th className="px-3 py-2">Participante</th>
               <th className="px-3 py-2">Dispositivo</th>
@@ -875,7 +875,7 @@ function DevicesTab({ detail }: { detail: Detail }) {
           </thead>
           <tbody>
             {participants.map((p) => (
-              <tr key={p.id} className="border-b border-slate-100 dark:border-ink-800">
+              <tr key={p.id} className="border-b border-neutral-100 dark:border-tv-800">
                 <td className="tnum px-3 py-2 font-semibold">{p.bib}</td>
                 <td className="px-3 py-2">
                   {p.firstName} {p.lastName}
@@ -956,7 +956,7 @@ function MonitorTab({ detail }: { detail: Detail }) {
       <div className="panel overflow-x-auto">
         <table className="w-full min-w-[960px] text-sm">
           <thead className="muted text-left text-[11px] uppercase">
-            <tr className="border-b border-slate-200 dark:border-ink-700">
+            <tr className="border-b border-neutral-200 dark:border-tv-700">
               <th className="px-3 py-2">Pos</th>
               <th className="px-3 py-2">Dorsal</th>
               <th className="px-3 py-2">Participante</th>
@@ -975,7 +975,7 @@ function MonitorTab({ detail }: { detail: Detail }) {
             {snap.rows.map((r) => {
               const st = byBib.get(r.bib);
               return (
-                <tr key={r.participantId} className="border-b border-slate-100 dark:border-ink-800">
+                <tr key={r.participantId} className="border-b border-neutral-100 dark:border-tv-800">
                   <td className="tnum px-3 py-2">{r.position ?? '—'}</td>
                   <td className="tnum px-3 py-2 font-semibold">{r.bib}</td>
                   <td className="px-3 py-2">
@@ -1016,7 +1016,7 @@ function MonitorTab({ detail }: { detail: Detail }) {
             </thead>
             <tbody>
               {flagged.map((f) => (
-                <tr key={f.id} className="border-t border-slate-100 dark:border-ink-800">
+                <tr key={f.id} className="border-t border-neutral-100 dark:border-tv-800">
                   <td className="py-1">{f.bib}</td>
                   <td className="py-1 font-mono">{f.serial}</td>
                   <td className="tnum py-1">{new Date(f.recorded_at).toISOString().slice(11, 19)}</td>

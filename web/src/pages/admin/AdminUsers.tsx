@@ -45,7 +45,7 @@ export function AdminUsers() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Usuarios</h1>
+        <h1 className="display text-3xl font-extrabold">Usuarios</h1>
         <button className="btn-primary" onClick={() => setOpen(true)}>
           + Usuario
         </button>
@@ -57,7 +57,7 @@ export function AdminUsers() {
         <div className="panel overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="muted text-left text-[11px] uppercase">
-              <tr className="border-b border-slate-200 dark:border-ink-700">
+              <tr className="border-b border-neutral-200 dark:border-tv-700">
                 <th className="px-3 py-2">Nombre</th>
                 <th className="px-3 py-2">Email</th>
                 <th className="px-3 py-2">Rol</th>
@@ -66,7 +66,7 @@ export function AdminUsers() {
             </thead>
             <tbody>
               {list.map((u) => (
-                <tr key={u.id} className={`border-b border-slate-100 dark:border-ink-800 ${u.disabled ? 'opacity-50' : ''}`}>
+                <tr key={u.id} className={`border-b border-neutral-100 dark:border-tv-800 ${u.disabled ? 'opacity-50' : ''}`}>
                   <td className="px-3 py-2">{u.name}</td>
                   <td className="px-3 py-2">{u.email}</td>
                   <td className="px-3 py-2">
@@ -147,7 +147,7 @@ export function AdminAudit() {
   }, []);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Registro de auditoría</h1>
+      <h1 className="display text-3xl font-extrabold">Registro de auditoría</h1>
       {err && <ErrorBox>{err}</ErrorBox>}
       {!entries ? (
         <Spinner />
@@ -155,7 +155,7 @@ export function AdminAudit() {
         <div className="panel overflow-x-auto">
           <table className="w-full min-w-[700px] text-xs">
             <thead className="muted text-left uppercase">
-              <tr className="border-b border-slate-200 dark:border-ink-700">
+              <tr className="border-b border-neutral-200 dark:border-tv-700">
                 <th className="px-3 py-2">Fecha</th>
                 <th className="px-3 py-2">Usuario</th>
                 <th className="px-3 py-2">Acción</th>
@@ -164,7 +164,7 @@ export function AdminAudit() {
             </thead>
             <tbody>
               {entries.map((e) => (
-                <tr key={e.id} className="border-b border-slate-100 align-top dark:border-ink-800">
+                <tr key={e.id} className="border-b border-neutral-100 align-top dark:border-tv-800">
                   <td className="tnum whitespace-nowrap px-3 py-2">{new Date(e.at).toLocaleString('es')}</td>
                   <td className="px-3 py-2">{e.email ?? 'sistema'}</td>
                   <td className="px-3 py-2 font-mono">{e.action}</td>

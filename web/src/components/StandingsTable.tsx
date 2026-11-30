@@ -14,7 +14,7 @@ export function elapsedFor(r: LiveRow, now: number | null): number | null {
 function GapCell({ g, extra }: { g: LiveRow['gapLeader']; extra?: string | null }) {
   const d = describeGap(g);
   const cls =
-    d.kind === 'leader' ? 'font-semibold text-amber-600 dark:text-amber-300' : d.kind === 'none' ? 'muted text-xs italic' : d.kind === 'estimated' ? 'text-sky-700 dark:text-sky-300' : '';
+    d.kind === 'leader' ? 'font-semibold text-gold-700 dark:text-gold-400' : d.kind === 'none' ? 'muted text-xs italic' : d.kind === 'estimated' ? 'text-sky-700 dark:text-sky-300' : '';
   return (
     <td className="px-2 py-2 text-right whitespace-nowrap" title={d.title}>
       <span className={`tnum ${cls}`}>{d.text}</span>
@@ -71,10 +71,10 @@ export function StandingsTable({
 
   return (
     <div className="overflow-auto">
-      <table className="w-full min-w-[920px] border-collapse text-sm">
+      <table className="w-full min-w-[920px] border-collapse text-[15px]">
         <caption className="sr-only">Clasificación en vivo</caption>
-        <thead className="sticky top-0 z-10 bg-white text-[11px] uppercase tracking-wide text-slate-500 dark:bg-ink-850 dark:text-ink-300">
-          <tr className="border-b border-slate-200 dark:border-ink-700">
+        <thead className="display sticky top-0 z-10 bg-white text-[13px] text-neutral-500 dark:bg-tv-850 dark:text-tv-300">
+          <tr className="border-b border-neutral-200 dark:border-tv-700">
             <th scope="col" className="px-2 py-2 text-left">Pos</th>
             <th scope="col" className="px-2 py-2 text-left">Dorsal</th>
             <th scope="col" className="px-1 py-2"><span className="sr-only">Bandera</span></th>
@@ -101,26 +101,26 @@ export function StandingsTable({
                 onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(r.participantId))}
                 tabIndex={0}
                 aria-selected={sel}
-                className={`cursor-pointer border-b border-slate-100 outline-none transition-colors dark:border-ink-800 ${
-                  sel ? 'bg-brand-500/15 dark:bg-brand-500/20' : 'hover:bg-slate-50 focus-visible:bg-slate-50 dark:hover:bg-ink-800 dark:focus-visible:bg-ink-800'
+                className={`cursor-pointer border-b border-neutral-100 outline-none transition-colors dark:border-tv-800 ${
+                  sel ? 'bg-gold-500/15 dark:bg-gold-500/20' : 'hover:bg-neutral-50 focus-visible:bg-neutral-50 dark:hover:bg-tv-800 dark:focus-visible:bg-tv-800'
                 }`}
               >
                 <td className="px-2 py-2">
                   {r.position !== null ? (
                     <span
-                      className={`inline-flex size-7 items-center justify-center rounded-full text-xs font-bold ${
-                        r.position === 1 ? 'bg-amber-400 text-amber-950' : r.position === 2 ? 'bg-slate-300 text-slate-900' : r.position === 3 ? 'bg-orange-400 text-orange-950' : 'bg-slate-200 text-slate-700 dark:bg-ink-700 dark:text-slate-200'
+                      className={`inline-flex h-7 min-w-7 items-center justify-center px-1 font-[family-name:var(--font-display)] text-lg font-bold ${
+                        r.position === 1 ? 'bg-gold-500 text-black' : 'text-neutral-900 dark:text-neutral-100'
                       }`}
                     >
                       {r.position}
                     </span>
                   ) : (
-                    <span className="muted text-[11px] font-semibold uppercase" title={STATUS_LABEL[r.status]}>
+                    <span className="display muted text-[13px] font-semibold" title={STATUS_LABEL[r.status]}>
                       {r.status === 'racing' ? '—' : r.status.toUpperCase()}
                     </span>
                   )}
                 </td>
-                <td className="tnum px-2 py-2 font-semibold">{r.bib}</td>
+                <td className="tnum px-2 py-2 font-[family-name:var(--font-display)] text-lg font-semibold">{r.bib}</td>
                 <td className="px-1 py-2">
                   <Flag code={r.countryCode} className="text-base" />
                 </td>
@@ -128,14 +128,14 @@ export function StandingsTable({
                   <Link
                     to={`/carreras/${raceSlug}/participantes/${r.bib}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="block truncate font-medium hover:text-brand-500 hover:underline"
+                    className="display block truncate text-[17px] font-semibold hover:text-gold-700 hover:underline dark:hover:text-gold-400"
                   >
                     {r.firstName} {r.lastName}
                   </Link>
                   {r.status !== 'racing' && <div className="muted text-[11px]">{STATUS_LABEL[r.status]}</div>}
                 </td>
                 {!compact && <td className="muted max-w-[160px] truncate px-2 py-2 text-xs">{r.team}</td>}
-                <td className="tnum px-2 py-2 text-right font-semibold">{formatDuration(elapsedFor(r, now))}</td>
+                <td className="tnum px-2 py-2 text-right font-[family-name:var(--font-display)] text-lg font-bold">{formatDuration(elapsedFor(r, now))}</td>
                 <GapCell g={r.gapLeader} />
                 <GapCell g={r.gapPrev} extra={prevDist} />
                 <td className="tnum px-2 py-2 text-right" title={r.speedSource === 'estimated' ? 'Estimada a partir de las dos últimas posiciones' : undefined}>

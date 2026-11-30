@@ -35,7 +35,7 @@ function Login({ onLogin }: { onLogin: (u: SessionUser) => void }) {
     <div className="flex min-h-full items-center justify-center p-4">
       <form onSubmit={submit} className="panel w-full max-w-sm space-y-4 p-6">
         <Brand />
-        <h1 className="text-lg font-semibold">Acceso de organizadores</h1>
+        <h1 className="display text-2xl font-extrabold">Acceso de organizadores</h1>
         {error && <ErrorBox>{error}</ErrorBox>}
         <div>
           <label className="label" htmlFor="email">
@@ -70,7 +70,7 @@ export function AdminApp() {
   if (!user) return <Login onLogin={setUser} />;
 
   const link = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-brand-500 text-white' : 'text-slate-700 hover:bg-slate-100 dark:text-ink-300 dark:hover:bg-ink-800'}`;
+    `flex items-center gap-3 px-3 py-2 text-sm font-medium ${isActive ? 'bg-gold-500 text-black' : 'text-neutral-700 hover:bg-neutral-100 dark:text-tv-300 dark:hover:bg-tv-800'}`;
   const logout = async () => {
     await post('/api/v1/auth/logout');
     setUser(null);
@@ -79,7 +79,7 @@ export function AdminApp() {
   return (
     <UserCtx.Provider value={user}>
       <div className="flex min-h-full flex-col lg:flex-row">
-        <aside className="border-b border-slate-200 bg-white p-3 dark:border-ink-700 dark:bg-ink-950 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
+        <aside className="border-b border-neutral-200 bg-white p-3 dark:border-tv-700 dark:bg-tv-950 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between lg:block">
             <Brand />
             <div className="lg:hidden">
@@ -107,7 +107,7 @@ export function AdminApp() {
               ↗ Web pública
             </NavLink>
           </nav>
-          <div className="mt-6 hidden border-t border-slate-200 pt-4 text-sm dark:border-ink-700 lg:block">
+          <div className="mt-6 hidden border-t border-neutral-200 pt-4 text-sm dark:border-tv-700 lg:block">
             <div className="font-medium">{user.name}</div>
             <div className="muted truncate text-xs">{user.email}</div>
             <div className="muted text-xs">{user.role === 'admin' ? 'Administrador' : 'Organizador'}</div>

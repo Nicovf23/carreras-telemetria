@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { IconBattery, IconClock, IconGauge, IconHeart, IconRoute, IconSearch, IconSignal, IconUsers } from '../components/icons';
+import { IconBattery, IconHeart, IconSearch, IconSignal } from '../components/icons';
 import { PublicLayout } from '../components/Layout';
 import { RaceMap } from '../components/RaceMap';
 import { elapsedFor, StandingsTable } from '../components/StandingsTable';
@@ -27,8 +27,8 @@ function RestartDemoButton({ slug }: { slug: string }) {
   };
   return (
     <div className="flex flex-col items-end">
-      <button className="btn-secondary border-amber-400/60 py-1.5" onClick={restart} disabled={busy} title="Borra los datos simulados y vuelve a dar la salida">
-        {busy ? 'Reiniciando…' : '↻ Reiniciar DEMO'}
+      <button className="btn-secondary py-1.5" onClick={restart} disabled={busy} title="Borra los datos simulados y vuelve a dar la salida">
+        {busy ? 'Reiniciando…' : 'Reiniciar DEMO'}
       </button>
       {err && <span className="mt-1 text-[11px] text-red-600 dark:text-red-400">{err}</span>}
     </div>
@@ -37,15 +37,15 @@ function RestartDemoButton({ slug }: { slug: string }) {
 
 function ConnIndicator({ conn, running }: { conn: ConnState; running: boolean }) {
   const map: Record<ConnState, [string, string]> = {
-    connected: [running ? 'En vivo' : 'Conectado', 'bg-live/15 text-green-700 dark:text-green-300'],
-    connecting: ['Conectando…', 'bg-slate-500/15 muted'],
-    reconnecting: ['Reconectando…', 'bg-amber-400/20 text-amber-800 dark:text-amber-200'],
-    offline: ['Sin conexión · actualizando cada 5 s', 'bg-red-500/15 text-red-700 dark:text-red-300'],
+    connected: [running ? 'Señal en vivo' : 'Conectado', 'bg-neutral-900 text-white dark:bg-white dark:text-black'],
+    connecting: ['Conectando…', 'bg-neutral-200 text-neutral-800 dark:bg-tv-700 dark:text-neutral-100'],
+    reconnecting: ['Reconectando…', 'bg-gold-500 text-black'],
+    offline: ['Sin conexión · cada 5 s', 'bg-onair text-white'],
   };
   const [label, cls] = map[conn];
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${cls}`} role="status" aria-live="polite">
-      <span className={`size-2 rounded-full ${conn === 'connected' ? 'bg-live' : conn === 'offline' ? 'bg-lost' : 'bg-delayed'} ${conn === 'connected' && running ? 'pulse-dot' : ''}`} />
+    <span className={`display inline-flex items-center gap-2 px-2.5 py-1 text-[13px] font-bold leading-none ${cls}`} role="status" aria-live="polite">
+      <span className={`size-2 ${conn === 'connected' ? 'bg-live' : conn === 'offline' ? 'bg-lost' : 'bg-delayed'} ${conn === 'connected' && running ? 'pulse-dot' : ''}`} />
       {label}
     </span>
   );
@@ -59,12 +59,12 @@ function SelectedRider({ r, now, slug, snapshot }: { r: LiveRow; now: number | n
   return (
     <div className="panel p-4">
       <div className="flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full text-lg font-black text-white" style={{ background: riderColor(r.bib) }}>
+        <span className="flex size-12 shrink-0 items-center justify-center font-[family-name:var(--font-display)] text-2xl font-bold text-white" style={{ background: riderColor(r.bib) }}>
           {r.bib}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h2 className="truncate text-lg font-bold">
+            <h2 className="display truncate text-2xl font-bold">
               {r.firstName} {r.lastName}
             </h2>
             <Flag code={r.countryCode} className="text-lg" />
@@ -74,25 +74,25 @@ function SelectedRider({ r, now, slug, snapshot }: { r: LiveRow; now: number | n
           </div>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-black tnum">{r.position ?? '—'}</div>
-          <div className="muted text-[11px]">{r.position ? 'posición' : STATUS_LABEL[r.status]}</div>
+          <div className="tnum font-[family-name:var(--font-display)] text-4xl font-bold leading-none">{r.position ?? '—'}</div>
+          <div className="display muted text-[12px]">{r.position ? 'posición' : STATUS_LABEL[r.status]}</div>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+      <div className="mt-4 grid grid-cols-3 border-y border-neutral-200 py-2 text-center dark:border-tv-700">
         <div>
-          <div className="tnum text-xl font-bold">{r.speedKmh !== null ? r.speedKmh.toFixed(1) : '—'}</div>
+          <div className="tnum font-[family-name:var(--font-display)] text-3xl font-bold">{r.speedKmh !== null ? r.speedKmh.toFixed(1) : '—'}</div>
           <div className="muted text-[11px]">km/h{r.speedSource === 'estimated' ? ' (estim.)' : ''}</div>
         </div>
         <div>
-          <div className="tnum text-xl font-bold text-rose-600 dark:text-rose-400">{r.hr ? r.hr.bpm : '—'}</div>
+          <div className="tnum font-[family-name:var(--font-display)] text-3xl font-bold text-rose-600 dark:text-rose-400">{r.hr ? r.hr.bpm : '—'}</div>
           <div className="muted flex items-center justify-center gap-1 text-[11px]">
             <IconHeart className="size-3" />
             {r.hr ? 'ppm' : { no_sensor: 'sin sensor', private: 'privada', no_data: 'sin datos', stale: 'sin señal', ok: '' }[r.hrState]}
           </div>
         </div>
         <div>
-          <div className="tnum text-xl font-bold">{formatKm(r.progress)}</div>
+          <div className="tnum font-[family-name:var(--font-display)] text-3xl font-bold">{formatKm(r.progress)}</div>
           <div className="muted text-[11px]">{total ? `de ${formatKm(total)}` : 'recorridos'}</div>
         </div>
       </div>
@@ -122,7 +122,7 @@ function SelectedRider({ r, now, slug, snapshot }: { r: LiveRow; now: number | n
         <dd className="text-right">{formatAge(age)}</dd>
       </dl>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 pt-3 text-xs dark:border-ink-700">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-200 pt-3 text-xs dark:border-tv-700">
         {r.status === 'finished' ? <span className="muted">En meta</span> : <FreshnessBadge f={r.freshness} />}
         {r.device?.battery !== null && r.device?.battery !== undefined && (
           <span className="muted flex items-center gap-1">
@@ -135,7 +135,7 @@ function SelectedRider({ r, now, slug, snapshot }: { r: LiveRow; now: number | n
           </span>
         )}
         {!r.device && <span className="muted">Sin dispositivo asignado</span>}
-        <Link to={`/carreras/${slug}/participantes/${r.bib}`} className="ml-auto font-semibold text-brand-600 hover:underline dark:text-brand-400">
+        <Link to={`/carreras/${slug}/participantes/${r.bib}`} className="ml-auto font-semibold text-gold-700 hover:underline dark:text-gold-400">
           Perfil completo →
         </Link>
       </div>
@@ -238,7 +238,7 @@ export function RacePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-black tracking-tight">{race.name}</h1>
+              <h1 className="display text-3xl font-extrabold sm:text-4xl">{race.name}</h1>
               <RaceStatusBadge status={snapshot.race.status} />
               <DemoBadge mode={race.mode} />
             </div>
@@ -251,39 +251,36 @@ export function RacePage() {
             {race.mode === 'demo' && <RestartDemoButton slug={race.slug} />}
             <ConnIndicator conn={conn} running={snapshot.clock.running} />
             <div className="text-right">
-              <div className="tnum text-lg font-bold leading-tight">{now !== null ? formatClock(now, race.timezone) : '—'}</div>
-              <div className="muted text-[11px]">
+              <div className="tnum font-[family-name:var(--font-display)] text-3xl font-bold leading-none">{now !== null ? formatClock(now, race.timezone) : '—'}</div>
+              <div className="display muted mt-0.5 text-[12px]">
                 Hora de carrera{race.mode === 'demo' && snapshot.clock.rate !== 1 ? ` · simulación ×${snapshot.clock.rate}` : ''}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Indicadores */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-          <Stat icon={<IconClock className="size-7" />} value={formatDuration(snapshot.race.status === 'live' ? raceElapsed : leaderElapsed)} label="Tiempo de carrera" />
-          <Stat icon={<IconRoute className="size-7" />} value={formatKm(leader?.progress ?? null)} label="Distancia del líder" />
-          <Stat icon={<IconGauge className="size-7" />} value={avgKmh ? `${avgKmh.toFixed(1)} km/h` : '—'} label="Velocidad media del líder" />
-          <Stat icon={<IconUsers className="size-7" />} value={racing} label="Ciclistas en carrera" sub={`${snapshot.rows.length} inscritos`} />
-          <div className="panel col-span-2 px-4 py-3 md:col-span-2 xl:col-span-1">
-            <div className="flex items-center justify-between text-sm font-semibold">
-              <span>Progreso de la carrera</span>
-              <span className="tnum">{Math.round(pct)}%</span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-ink-700" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${pct}%` }} />
-            </div>
-            <div className="muted tnum mt-1 text-xs">
-              {formatKm(leader?.progress ?? 0)} / {formatKm(total)}
-              {race.laps > 1 && ` · ${race.laps} vueltas`}
-            </div>
+        {/* Franja de datos, como el rótulo de una retransmisión */}
+        <div className="border-l border-t border-neutral-200 dark:border-tv-700">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+            <Stat value={formatDuration(snapshot.race.status === 'live' ? raceElapsed : leaderElapsed)} label="Tiempo de carrera" />
+            <Stat value={formatKm(leader?.progress ?? null)} label="Distancia del líder" />
+            <Stat value={avgKmh ? `${avgKmh.toFixed(1)} km/h` : '—'} label="Media del líder" />
+            <Stat value={`${racing} / ${snapshot.rows.length}`} label="En carrera" />
+            <Stat
+              value={`${Math.round(pct)}%`}
+              label="Progreso"
+              sub={`${formatKm(leader?.progress ?? 0)} de ${formatKm(total)}${race.laps > 1 ? ` · ${race.laps} vueltas` : ''}`}
+            />
+          </div>
+          <div className="h-1.5 border-r border-neutral-200 bg-neutral-200 dark:border-tv-700 dark:bg-tv-800" role="progressbar" aria-label="Progreso del líder" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full bg-gold-500 transition-all" style={{ width: `${pct}%` }} />
           </div>
         </div>
 
         {/* Mapa + panel lateral */}
         <div className="grid gap-4 xl:grid-cols-12">
           <RaceMap
-            className="h-[55vh] min-h-[340px] xl:col-span-8 xl:h-[600px]"
+            className="map-frozen h-[55vh] min-h-[340px] xl:col-span-8 xl:h-[600px]"
             route={race.route}
             checkpoints={snapshot.checkpoints}
             rows={filtered}
@@ -297,13 +294,13 @@ export function RacePage() {
               <div className="panel muted p-4 text-sm">Selecciona un ciclista en el mapa o en la clasificación para ver sus datos.</div>
             )}
             <div className="panel p-4">
-              <h2 className="mb-2 text-sm font-semibold">Puntos de control</h2>
+              <h2 className="display mb-2 text-lg font-bold">Puntos de control</h2>
               <ol className="space-y-1.5 text-sm">
                 {snapshot.checkpoints.map((c) => {
                   const passed = snapshot.rows.filter((r) => r.progress !== null && r.progress >= c.distanceM && c.kind !== 'start').length;
                   return (
                     <li key={c.id} className="flex items-center gap-2">
-                      <span className={`size-2.5 rounded-full ${c.kind === 'start' ? 'bg-green-500' : c.kind === 'finish' ? 'bg-red-500' : 'bg-amber-500'}`} />
+                      <span className={`size-2.5 ${c.kind === 'start' ? 'bg-green-500' : c.kind === 'finish' ? 'bg-red-500' : 'bg-amber-500'}`} />
                       <span className="flex-1 truncate">{c.name}</span>
                       <span className="muted tnum text-xs">km {(c.distanceM / 1000).toFixed(1)}</span>
                       {c.kind !== 'start' && <span className="muted tnum w-16 text-right text-xs">{passed} pasados</span>}
@@ -315,7 +312,7 @@ export function RacePage() {
             </div>
             <div className="panel muted space-y-1 p-4 text-xs">
               <p>
-                <strong className="text-slate-700 dark:text-slate-200">Diferencias:</strong> medidas en el último punto de control común. «≈» indica una diferencia estimada (cuándo pasó
+                <strong className="text-neutral-800 dark:text-neutral-100">Diferencias:</strong> medidas en el último punto de control común. «≈» indica una diferencia estimada (cuándo pasó
                 el corredor de referencia por la posición actual). «Sin ref.» significa que no hay datos fiables para calcularla.
               </p>
               <p>Velocidad con * = estimada a partir de las dos últimas posiciones.</p>
@@ -325,8 +322,8 @@ export function RacePage() {
 
         {/* Clasificación */}
         <section className="panel overflow-hidden" aria-labelledby="clasif">
-          <div className="flex flex-wrap items-end gap-3 border-b border-slate-200 p-3 dark:border-ink-700">
-            <h2 id="clasif" className="mr-auto text-lg font-bold">
+          <div className="flex flex-wrap items-end gap-3 border-b border-neutral-200 p-3 dark:border-tv-700">
+            <h2 id="clasif" className="display mr-auto text-2xl font-extrabold">
               Clasificación en vivo
             </h2>
             <div className="relative">
@@ -372,7 +369,7 @@ export function RacePage() {
             )}
           </div>
           <StandingsTable rows={filtered} now={now} selectedId={selectedId} onSelect={select} raceSlug={race.slug} />
-          <div className="muted border-t border-slate-200 px-3 py-2 text-[11px] dark:border-ink-700">
+          <div className="muted border-t border-neutral-200 px-3 py-2 text-[11px] dark:border-tv-700">
             Actualizado {formatClock(snapshot.generatedAt)} (hora local) · {filtered.length} de {rows.length} participantes
           </div>
         </section>

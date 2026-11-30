@@ -78,16 +78,16 @@ export function RiderPage() {
   return (
     <PublicLayout banner={data.race.mode === 'demo' ? <DemoBanner /> : undefined}>
       <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4">
-        <Link to={`/carreras/${data.race.slug}?sel=${p.participantId}`} className="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">
+        <Link to={`/carreras/${data.race.slug}?sel=${p.participantId}`} className="text-sm font-medium text-gold-700 hover:underline dark:text-gold-400">
           ← {data.race.name}
         </Link>
         <div className="panel flex flex-wrap items-center gap-4 p-5">
-          <span className="flex size-16 items-center justify-center rounded-full text-2xl font-black text-white" style={{ background: riderColor(p.bib) }}>
+          <span className="flex size-16 items-center justify-center font-[family-name:var(--font-display)] text-3xl font-bold text-white" style={{ background: riderColor(p.bib) }}>
             {p.bib}
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black">
+              <h1 className="display text-4xl font-extrabold leading-none">
                 {p.firstName} {p.lastName}
               </h1>
               <Flag code={p.countryCode} className="text-2xl" />
@@ -99,12 +99,12 @@ export function RiderPage() {
             </p>
           </div>
           <div className="text-right">
-            <div className="text-3xl font-black tnum">{p.position ?? '—'}</div>
+            <div className="tnum font-[family-name:var(--font-display)] text-5xl font-bold leading-none">{p.position ?? '—'}</div>
             <div className="muted text-xs">{STATUS_LABEL[p.status]}</div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 border-l border-t border-neutral-200 md:grid-cols-4 dark:border-tv-700">
           <Stat icon={<IconClock className="size-7" />} value={formatDuration(elapsedFor(p, now))} label="Tiempo" sub={<span title={gl.title}>Dif. líder {gl.text}</span>} />
           <Stat icon={<IconRoute className="size-7" />} value={formatKm(p.progress)} label="Distancia recorrida" />
           <Stat
@@ -123,7 +123,7 @@ export function RiderPage() {
 
         <div className="grid gap-4 lg:grid-cols-5">
           <RaceMap
-            className="h-[420px] lg:col-span-3"
+            className="map-frozen h-[420px] lg:col-span-3"
             route={route.route}
             checkpoints={route.checkpoints}
             rows={[p]}
@@ -131,7 +131,7 @@ export function RiderPage() {
             track={{ points: data.track.map((t) => [t.lat, t.lon]), color: riderColor(p.bib) }}
           />
           <div className="panel p-4 lg:col-span-2">
-            <h2 className="mb-3 font-semibold">Parciales</h2>
+            <h2 className="display mb-3 text-xl font-bold">Parciales</h2>
             {data.splits.length ? (
               <table className="w-full text-sm">
                 <thead className="muted text-left text-[11px] uppercase">
@@ -144,7 +144,7 @@ export function RiderPage() {
                 </thead>
                 <tbody>
                   {data.splits.map((s) => (
-                    <tr key={`${s.checkpoint}-${s.lap}`} className="border-t border-slate-100 dark:border-ink-800" title={`Fuente: ${SOURCE_LABEL[s.source] ?? s.source}`}>
+                    <tr key={`${s.checkpoint}-${s.lap}`} className="border-t border-neutral-100 dark:border-tv-800" title={`Fuente: ${SOURCE_LABEL[s.source] ?? s.source}`}>
                       <td className="py-1.5">{s.checkpoint}</td>
                       <td className="tnum py-1.5 text-right">{(s.distanceM / 1000).toFixed(1)}</td>
                       <td className="tnum py-1.5 text-right font-semibold">{formatDuration(s.elapsedMs)}</td>
@@ -156,7 +156,7 @@ export function RiderPage() {
             ) : (
               <p className="muted text-sm">Todavía no ha pasado por ningún punto de control.</p>
             )}
-            <div className="mt-4 space-y-1 border-t border-slate-200 pt-3 text-xs dark:border-ink-700">
+            <div className="mt-4 space-y-1 border-t border-neutral-200 pt-3 text-xs dark:border-tv-700">
               <FreshnessBadge f={p.freshness} />
               <p className="muted">Última posición: {p.lastFixAt ? formatAge(now - Date.parse(p.lastFixAt)) : 'sin datos'}</p>
               <p className="muted">Posiciones registradas: {data.track.length}</p>
@@ -166,11 +166,11 @@ export function RiderPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="panel p-4">
-            <h2 className="mb-2 font-semibold">Velocidad</h2>
+            <h2 className="display mb-2 text-xl font-bold">Velocidad</h2>
             <LineChart data={speed} xFormat={xMin} yFormat={(v) => v.toFixed(0)} yLabel="km/h" emptyText="Sin datos de velocidad" />
           </div>
           <div className="panel p-4">
-            <h2 className="mb-2 font-semibold">Frecuencia cardíaca</h2>
+            <h2 className="display mb-2 text-xl font-bold">Frecuencia cardíaca</h2>
             <LineChart
               data={hr}
               color="#e11d48"
