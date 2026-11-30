@@ -115,12 +115,27 @@ export class DemoSimulator {
         [raceId],
       );
     });
+    await this.reclaimSpace();
     this.state = 'idle';
     this.raceId = raceId;
     this.simAnchor = Date.now();
     this.live.setClock(raceId, this.now, this.speed, false);
     this.live.unload(raceId);
     await this.live.load(raceId);
+  }
+
+  /**
+   * PGlite no tiene autovacuum: sin esto, cada vuelta de la DEMO deja las filas borradas
+   * ocupando disco y el volumen acaba lleno (la base deja de abrir). VACUUM las marca como
+   * reutilizables y CHECKPOINT permite reciclar el WAL. Nunca debe romper el reinicio.
+   */
+  private async reclaimSpace() {
+    try {
+      await this.db.exec('VACUUM positions, heart_rate_samples, checkpoint_passings, results');
+      await this.db.exec('CHECKPOINT');
+    } catch (err) {
+      logger.warn({ err }, 'No se pudo compactar la base tras reiniciar la DEMO');
+    }
   }
 
   async start(raceId: string) {
