@@ -1,4 +1,4 @@
-# Carreras Telemetría
+# Teletrack
 
 Plataforma web de **seguimiento GPS y cronometraje en tiempo real** para carreras de ciclismo de
 ruta (preparada para ampliarse a triatlón). Proyecto Final de Carrera de Telecomunicaciones.

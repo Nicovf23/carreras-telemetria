@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Carreras Telemetría — API
+  title: Teletrack — API
   version: 0.1.0
   description: |
     API de la plataforma de seguimiento y cronometraje de carreras de ciclismo.

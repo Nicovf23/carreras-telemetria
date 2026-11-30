@@ -19,13 +19,27 @@ export function ThemeToggle() {
   );
 }
 
-/** Marca en texto condensado, como el rótulo de una retransmisión. */
+/** Símbolo de Teletrack: una T inclinada (en movimiento) con cuadros de bandera de meta. */
+export function LogoMark({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 60" className={className} aria-hidden>
+      <g transform="translate(8 0) skewX(-12)">
+        <rect x="4" y="4" width="48" height="10" className="fill-gold-600 dark:fill-gold-500" />
+        <rect x="22" y="4" width="12" height="48" className="fill-gold-600 dark:fill-gold-500" />
+        <rect x="38" y="22" width="10" height="10" className="fill-neutral-900 dark:fill-white" />
+        <rect x="48" y="32" width="10" height="10" className="fill-neutral-900 dark:fill-white" />
+        <rect x="38" y="42" width="10" height="10" className="fill-neutral-900 dark:fill-white" />
+      </g>
+    </svg>
+  );
+}
+
+/** Marca: símbolo + nombre en texto condensado, como el rótulo de una retransmisión. */
 export function Brand() {
   return (
-    <Link to="/" className="display flex items-center gap-2.5 leading-none" aria-label="Inicio">
-      <span className="h-7 w-1.5 bg-gold-500" aria-hidden />
-      <span className="whitespace-nowrap text-[22px] font-extrabold sm:text-[26px]">Carreras</span>
-      <span className="whitespace-nowrap text-[17px] font-semibold text-neutral-500 sm:text-[20px] dark:text-tv-300">Telemetría</span>
+    <Link to="/" className="display flex items-center gap-2 leading-none" aria-label="Teletrack, inicio">
+      <LogoMark className="h-7 w-auto sm:h-8" />
+      <span className="whitespace-nowrap text-[24px] font-bold tracking-wide sm:text-[28px]">Teletrack</span>
     </Link>
   );
 }
@@ -56,7 +70,7 @@ export function PublicLayout({ children, banner }: { children: ReactNode; banner
       <main className="flex-1">{children}</main>
       <footer className="border-t border-neutral-200 px-4 py-4 dark:border-tv-800">
         <div className="mx-auto flex max-w-[1600px] flex-wrap justify-between gap-2 text-xs text-neutral-500 dark:text-tv-300">
-          <span className="display font-semibold">Carreras Telemetría</span>
+          <span className="display font-semibold">Teletrack</span>
           <span>Mapas © colaboradores de OpenStreetMap</span>
         </div>
       </footer>
