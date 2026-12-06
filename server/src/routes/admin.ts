@@ -453,6 +453,12 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     const { participant, race } = await participantRace(req.params.pid);
     assertEditable(race, req);
     if (race.status === 'live') throw conflict('No se puede borrar un participante con la carrera en curso (márcalo como DNS/DNF)');
+    // Borrar al participante arrastraría en cascada todo su recorrido GPS y su FC: con datos, no se permite.
+    const { rows: tel } = await db.query<{ n: number }>(
+      `SELECT (SELECT count(*) FROM positions WHERE participant_id = $1) + (SELECT count(*) FROM heart_rate_samples WHERE participant_id = $1) AS n`,
+      [participant.id],
+    );
+    if (Number(tel[0].n) > 0) throw conflict('Este participante tiene datos GPS o de pulso registrados: márcalo como DNS/DNF en lugar de borrarlo');
     await db.query('DELETE FROM participants WHERE id = $1', [participant.id]);
     await audit(db, uid(req), 'participant.delete', 'participant', participant.id, { bib: participant.bib });
     await reloadLive(race.id);

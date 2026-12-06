@@ -23,6 +23,7 @@
  *   red auto|4g|2g  (auto = 4G y, si no hay, 2G; el A7670SA no tiene 3G)
  *   apn <nombre>  (vacío/auto = el que da la red)
  *   latido <s>    (estado sin GPS cada <s> segundos)
+ *   pulso ble     (pulsómetro Bluetooth: se fija al primero que aparezca) · pulso no · pulso olvidar
  *   config        (muestra la configuración)
  *   estado        (GPS, red, búfer)
  *   diag          (diagnóstico de la red: SIM, señal, registro, datos)
@@ -206,7 +207,7 @@ static String sampleJson(const Sample &s, int battery) {
     if (has(s.hdop)) j += ",\"hdop\":" + String(s.hdop, 1);
     j += "}";
   }
-  if (s.hrBpm > 0) j += ",\"hr_bpm\":" + String(s.hrBpm) + ",\"hr_source\":\"ant+\"";
+  if (s.hrBpm > 0) j += ",\"hr_bpm\":" + String(s.hrBpm) + ",\"hr_source\":\"" + sensoresFuenteFc() + "\"";
   if (s.powerW >= 0) j += ",\"power_w\":" + String(s.powerW);
   if (s.cadenceRpm >= 0) j += ",\"cadence_rpm\":" + String(s.cadenceRpm);
   if (battery >= 0) j += ",\"battery_pct\":" + String(battery);
@@ -289,8 +290,7 @@ static void printStatus() {
                 (unsigned)bufCount, (unsigned)BUF_CAP, dropped, sentOk, lastHttp, modem.reboots, recoveries);
   if (modem.reboots) Serial.println("[estado] AVISO: el modem se ha reiniciado solo: la fuente no da los 2 A de pico (ver docs/conexiones.md)");
   SensorSnapshot s = sensoresLeer(5000);
-  Serial.printf("[estado] ANT+ %s · FC %d · potencia %d W · cadencia %d rpm\n", sensoresAntActivo() ? "activo" : "desactivado",
-                s.hrBpm, s.powerW, s.cadenceRpm);
+  Serial.println("[estado] " + sensoresEstadoPulso());
 }
 
 static void printDiag() {
@@ -319,7 +319,7 @@ static void handleConsole() {
     else if (line == "diag") printDiag();
     else if (line == "json") Serial.println(bufCount ? sampleJson(buf[bufHead], batteryPct()) : String("(bufer vacio)"));
     else if (!configCommand(line))
-      Serial.println("Comandos: token <SERIE.SECRETO> · url <https://…/api/v1/telemetry> · muestreo <s> · envio <s> · latido <s> · red auto|4g|2g · apn <nombre|auto> · bateria si|no · config · estado · diag · borrar · AT…");
+      Serial.println("Comandos: token <SERIE.SECRETO> · url <https://…/api/v1/telemetry> · muestreo <s> · envio <s> · latido <s> · pulso ble|no|olvidar · red auto|4g|2g · apn <nombre|auto> · bateria si|no · config · estado · diag · borrar · AT…");
     line = "";
   }
 }
@@ -351,6 +351,7 @@ void setup() {
   configBegin();
   configPrint();
   onNetConfigChanged = applyNetConfig;
+  onHrConfigChanged = sensoresAplicarConfig;
   if (!cfg.token.length() || !cfg.url.length()) Serial.println("AVISO: falta 'token' o 'url'. Los datos se guardan pero no se envian.");
   restoreBuffer();
 

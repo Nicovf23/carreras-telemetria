@@ -2,13 +2,124 @@
 
 #if !defined(ANT_S340)
 
-// ------------------------------------------------------------------ Sin ANT
-void sensoresBegin() {
-  Serial.println("[sensores] ANT+ desactivado: el XIAO tiene la SoftDevice S140 (solo Bluetooth).");
+// ------------------------------------------------- Sin ANT: pulsómetro Bluetooth
+#include <bluefruit.h>
+#include "config.h"
+
+static BLEClientService hrms(UUID16_SVC_HEART_RATE);
+static BLEClientCharacteristic hrmc(UUID16_CHR_HEART_RATE_MEASUREMENT);
+static volatile int16_t hr = -1;
+static volatile uint32_t hrAt = 0;
+static bool bleStarted = false;
+static volatile bool connected = false;
+static String seenMac;            // MAC del pulsómetro conectado ahora
+static volatile bool saveMac = false;  // fijar la MAC (se guarda en flash desde el bucle, no desde el callback)
+
+static String macStr(const uint8_t a[6]) {
+  char b[18];
+  snprintf(b, sizeof(b), "%02X:%02X:%02X:%02X:%02X:%02X", a[5], a[4], a[3], a[2], a[1], a[0]);
+  return String(b);
 }
-void sensoresLoop() {}
-SensorSnapshot sensoresLeer(uint32_t) { return SensorSnapshot(); }
+
+static void onScan(ble_gap_evt_adv_report_t *report) {
+  String mac = macStr(report->peer_addr.addr);
+  if (!cfg.hrBle || (cfg.hrMac.length() && mac != cfg.hrMac)) {
+    Bluefruit.Scanner.resume();  // no es el nuestro: sigue buscando
+    return;
+  }
+  seenMac = mac;
+  Bluefruit.Central.connect(report);
+}
+
+static void onHr(BLEClientCharacteristic *, uint8_t *data, uint16_t len) {
+  if (len < 2) return;
+  uint16_t v = (data[0] & 0x01) && len >= 3 ? (uint16_t)(data[1] | (data[2] << 8)) : data[1];
+  if (v >= 25 && v <= 250) {  // fuera de rango = sin contacto o lectura basura: no se envía
+    hr = v;
+    hrAt = millis();
+  }
+}
+
+static void onConnect(uint16_t h) {
+  if (!hrms.discover(h) || !hrmc.discover() || !hrmc.enableNotify()) {
+    Bluefruit.disconnect(h);
+    return;
+  }
+  connected = true;
+  if (!cfg.hrMac.length()) saveMac = true;
+}
+
+static void onDisconnect(uint16_t, uint8_t) {
+  connected = false;
+}
+
+static void bleStart() {
+  if (!bleStarted) {
+    Bluefruit.begin(0, 1);  // 0 periféricos, 1 central
+    Bluefruit.setName("Teletrack");
+    Bluefruit.autoConnLed(false);
+    hrms.begin();
+    hrmc.setNotifyCallback(onHr);
+    hrmc.begin();
+    Bluefruit.Central.setConnectCallback(onConnect);
+    Bluefruit.Central.setDisconnectCallback(onDisconnect);
+    Bluefruit.Scanner.setRxCallback(onScan);
+    Bluefruit.Scanner.restartOnDisconnect(true);  // si se pierde la banda, vuelve a buscarla
+    Bluefruit.Scanner.setInterval(160, 80);
+    Bluefruit.Scanner.filterUuid(hrms.uuid);
+    Bluefruit.Scanner.useActiveScan(false);
+    bleStarted = true;
+  }
+  if (!Bluefruit.Scanner.isRunning() && !connected) Bluefruit.Scanner.start(0);
+}
+
+static void bleStop() {
+  if (!bleStarted) return;
+  Bluefruit.Scanner.stop();
+  if (connected) Bluefruit.disconnect(Bluefruit.connHandle());
+  hr = -1;
+}
+
+void sensoresAplicarConfig() {
+  if (cfg.hrBle) {
+    bleStart();
+    Serial.println(cfg.hrMac.length() ? "[pulso] buscando el pulsometro " + cfg.hrMac
+                                      : String("[pulso] buscando pulsometro Bluetooth (se fijara el primero que aparezca)"));
+  } else {
+    bleStop();
+    if (bleStarted) Serial.println("[pulso] Bluetooth desactivado");
+  }
+}
+
+void sensoresBegin() {
+  if (cfg.hrBle) sensoresAplicarConfig();
+  else Serial.println("[pulso] sin pulsometro (activalo con 'pulso ble' si el corredor lleva uno)");
+}
+
+void sensoresLoop() {
+  if (saveMac) {
+    saveMac = false;
+    cfg.hrMac = seenMac;
+    configSave();
+    Serial.println("[pulso] conectado y fijado a " + cfg.hrMac + " (para cambiarlo: 'pulso olvidar')");
+  }
+}
+
+SensorSnapshot sensoresLeer(uint32_t maxAgeMs) {
+  SensorSnapshot s;
+  if (cfg.hrBle && hr > 0 && millis() - hrAt < maxAgeMs) s.hrBpm = hr;
+  return s;
+}
+
 bool sensoresAntActivo() { return false; }
+const char *sensoresFuenteFc() { return "ble"; }
+
+String sensoresEstadoPulso() {
+  if (!cfg.hrBle) return "pulso desactivado";
+  if (!connected) return "pulso: buscando " + (cfg.hrMac.length() ? cfg.hrMac : String("pulsometro"));
+  int v = hr;
+  return "pulso conectado (" + seenMac + ") · " + (millis() - hrAt < 5000 ? String(v) + " lpm" : String("sin lectura"));
+}
 
 #else
 
@@ -99,5 +210,8 @@ SensorSnapshot sensoresLeer(uint32_t maxAgeMs) {
 }
 
 bool sensoresAntActivo() { return antOk; }
+void sensoresAplicarConfig() {}
+const char *sensoresFuenteFc() { return "ant+"; }
+String sensoresEstadoPulso() { return antOk ? "ANT+ activo" : "ANT+ con error"; }
 
 #endif

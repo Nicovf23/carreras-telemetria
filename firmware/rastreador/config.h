@@ -19,6 +19,8 @@ struct Config {
   NetMode net;           // red preferida: auto (4G y, si no hay, 2G), solo 4G o solo 2G
   bool uartSwapped;      // orientación TX/RX detectada del módem
   bool battery;          // hay una Li-Po en los pines BAT del XIAO (si no, no se informa batería)
+  bool hrBle;            // leer un pulsómetro Bluetooth (banda de pecho, reloj en modo difusión…)
+  String hrMac;          // MAC del pulsómetro emparejado (vacío = el primero que aparezca, y se queda fijado)
 };
 
 extern Config cfg;
@@ -33,3 +35,5 @@ bool configCommand(const String &line);
 void configPrint();
 /** Se llama tras cambiar 'red' o 'apn' para aplicarlo al módem sin reiniciar. */
 extern void (*onNetConfigChanged)();
+/** Se llama tras cambiar 'pulso' para activar/desactivar el Bluetooth sin reiniciar. */
+extern void (*onHrConfigChanged)();

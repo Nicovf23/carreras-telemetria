@@ -50,6 +50,8 @@ export function AdminRaceDetail() {
   const tab = params.get('tab') ?? 'general';
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [finishOpen, setFinishOpen] = useState(false);
+  const [finishErr, setFinishErr] = useState<string | null>(null);
 
   const load = useCallback(
     () =>
@@ -75,12 +77,54 @@ export function AdminRaceDetail() {
         <h1 className="display text-3xl font-extrabold">{race.name}</h1>
         <RaceStatusBadge status={race.status} />
         <DemoBadge mode={race.mode} />
-        {race.status !== 'draft' && (
-          <Link to={`/carreras/${race.slug}`} className="btn-secondary ml-auto" target="_blank">
-            Ver página pública ↗
-          </Link>
-        )}
+        <div className="ml-auto flex flex-wrap gap-2">
+          {race.status === 'live' && (
+            <button className="btn-danger" onClick={() => setFinishOpen(true)}>
+              🏁 Evento finalizado
+            </button>
+          )}
+          {race.status !== 'draft' && (
+            <Link to={`/carreras/${race.slug}`} className="btn-secondary" target="_blank">
+              Ver página pública ↗
+            </Link>
+          )}
+        </div>
       </div>
+      {finishErr && <ErrorBox>{finishErr}</ErrorBox>}
+      {race.status === 'finished' && (
+        <div className="flex flex-wrap items-center gap-3 border-l-4 border-gold-500 bg-gold-500/10 px-4 py-3 text-sm">
+          <span>
+            <strong>Evento finalizado</strong>
+            {race.finishedAt ? ` a las ${formatClock(race.finishedAt, race.timezone)}` : ''}. Los resultados están publicados y ya no se
+            acepta telemetría: los rastreadores pueden apagarse.
+          </span>
+          <button className="btn-secondary ml-auto" onClick={() => setParams({ tab: 'exportar' }, { replace: true })}>
+            <IconDownload className="size-4" /> Descargar copia de los datos
+          </button>
+        </div>
+      )}
+      <ConfirmDialog
+        open={finishOpen}
+        title="Evento finalizado"
+        confirmLabel="Sí, finalizar el evento"
+        message={
+          <>
+            Se cierra el evento: se publican los resultados, quien no haya llegado a meta queda como <strong>abandono (DNF)</strong> y se deja
+            de aceptar telemetría (el recorrido guardado de cada corredor se conserva). Un administrador puede reabrirlo si hace falta.
+          </>
+        }
+        onCancel={() => setFinishOpen(false)}
+        onConfirm={async () => {
+          setFinishOpen(false);
+          setFinishErr(null);
+          try {
+            await post(`/api/v1/admin/races/${race.id}/finish`);
+            await load();
+          } catch (e) {
+            setFinishErr(errorMessage(e));
+          }
+        }}
+      />
       <div className="flex gap-1 overflow-x-auto border-b border-neutral-200 dark:border-tv-700" role="tablist">
         {TABS.map(([k, label]) => (
           <button
