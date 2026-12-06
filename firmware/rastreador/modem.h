@@ -28,9 +28,31 @@ class Modem {
   bool begin(bool &swapped, uint32_t timeoutMs = 30000);
   /** Envía un comando y espera `expect` (o ERROR). Las líneas recibidas quedan en `resp`. */
   bool cmd(const String &c, uint32_t timeoutMs = 2000, String *resp = nullptr, const char *expect = "OK");
-  bool registered();
+  /** Aplica toda la configuración (eco, red, APN, GNSS, TLS). Tras arrancar o tras un reinicio del módem. */
+  void configure();
+  /** ¿Responde a AT? (3 intentos) */
+  bool alive();
+  /**
+   * Estado de registro: 1 = red propia, 5 = itinerancia, 2 = buscando, 3 = denegado, 0 = sin buscar.
+   * Mira 4G (CEREG) y 2G (CGREG/CREG).
+   */
+  int regStat();
+  bool registered() { int s = regStat(); return s == 1 || s == 5; }
+  /** "LTE", "GSM" o "" (de AT+CPSI?). */
+  String netType();
+  /** Asegura la conexión de datos (adjunto a GPRS/EPS y contexto PDP activo). */
+  bool ensureData();
+  /** Apaga y enciende la radio (AT+CFUN=0/1): fuerza una búsqueda de red desde cero. */
+  void radioReset();
+  /** Reinicio completo del módem (AT+CRESET) y reconfiguración. */
+  bool hardReset();
   /** Enciende el GNSS (y quita el eco) si el módem se reinició. Devuelve true si tuvo que hacerlo. */
   bool ensureGnss();
+  /** Hora UTC de la red (NITZ, AT+CCLK). false si el módem aún no la tiene. */
+  bool networkUtcMs(uint64_t &ms);
+  /** true (una vez) si se vio al módem arrancar de nuevo por su cuenta (caída de tensión, etc.). */
+  bool takeRebootFlag() { bool r = rebooted_; rebooted_ = false; return r; }
+  uint32_t reboots = 0;
   int rssiDbm();  // INT16_MIN si se desconoce
   bool readGnss(GnssFix &fix);
   /**
@@ -44,7 +66,9 @@ class Modem {
  private:
   bool waitFor(const char *token, uint32_t timeoutMs, String *collected);
   void openUart(bool swapped);
+  void noteLine(const String &line);
   bool uartOpen_ = false;
+  bool rebooted_ = false;
 };
 
 extern Modem modem;

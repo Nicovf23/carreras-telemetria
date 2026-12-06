@@ -6,12 +6,18 @@ using namespace Adafruit_LittleFS_Namespace;
 
 static const char *CFG_FILE = "/rastreador.cfg";
 Config cfg;
+void (*onNetConfigChanged)() = nullptr;
+
+const char *netModeName(NetMode m) { return m == NET_4G ? "4g" : m == NET_2G ? "2g" : "auto"; }
 
 static void defaults() {
   cfg.token = "";
   cfg.url = "";
+  cfg.apn = "";
   cfg.sampleSec = 5;
   cfg.sendSec = 5;
+  cfg.beatSec = 30;
+  cfg.net = NET_AUTO;
   cfg.uartSwapped = false;
   cfg.battery = false;
 }
@@ -19,6 +25,9 @@ static void defaults() {
 static void applyKey(const String &k, const String &v) {
   if (k == "token") cfg.token = v;
   else if (k == "url") cfg.url = v;
+  else if (k == "apn") cfg.apn = v;
+  else if (k == "beat") cfg.beatSec = constrain(v.toInt(), 10, 600);
+  else if (k == "net") cfg.net = (NetMode)constrain(v.toInt(), 0, 2);
   else if (k == "sample") cfg.sampleSec = constrain(v.toInt(), 1, 60);
   else if (k == "send") cfg.sendSec = constrain(v.toInt(), 2, 300);
   else if (k == "swap") cfg.uartSwapped = v == "1";
@@ -52,7 +61,12 @@ bool configSave() {
   f.print("url=" + cfg.url + "\n");
   f.print("sample=" + String(cfg.sampleSec) + "\n");
   f.print("send=" + String(cfg.sendSec) + "\n");
+  f.print("apn=" + cfg.apn + "\n");
+  f.print("beat=" + String(cfg.beatSec) + "\n");
+  f.print("net=" + String((int)cfg.net) + "\n");
   f.print(String("swap=") + (cfg.uartSwapped ? "1" : "0") + "\n");
+  // Antes no se guardaba: 'bateria si' se perdía al reiniciar.
+  f.print(String("battery=") + (cfg.battery ? "1" : "0") + "\n");
   f.close();
   return true;
 }
@@ -70,6 +84,8 @@ void configPrint() {
   Serial.println("Token:     " + hint);
   Serial.println("URL:       " + (cfg.url.length() ? cfg.url : String("(sin URL)")));
   Serial.println("Muestreo:  cada " + String(cfg.sampleSec) + " s · envio cada " + String(cfg.sendSec) + " s");
+  Serial.println("Latido:    cada " + String(cfg.beatSec) + " s cuando no hay GPS");
+  Serial.println(String("Red:       ") + netModeName(cfg.net) + " · APN " + (cfg.apn.length() ? cfg.apn : String("(automatico)")));
   Serial.println(String("Bateria:   ") + (cfg.battery ? "Li-Po conectada" : "no se informa (sin Li-Po)"));
   Serial.println(String("UART:      ") + (cfg.uartSwapped ? "RX en D6 / TX en D7" : "RX en D7 / TX en D6"));
 }
@@ -101,6 +117,19 @@ bool configCommand(const String &raw) {
     cfg.sampleSec = constrain(arg.toInt(), 1, 60);
   } else if (cmd == "envio") {
     cfg.sendSec = constrain(arg.toInt(), 2, 300);
+  } else if (cmd == "latido") {
+    cfg.beatSec = constrain(arg.toInt(), 10, 600);
+  } else if (cmd == "red") {
+    arg.toLowerCase();
+    if (arg == "auto") cfg.net = NET_AUTO;
+    else if (arg == "4g" || arg == "lte") cfg.net = NET_4G;
+    else if (arg == "2g" || arg == "gsm") cfg.net = NET_2G;
+    else {
+      Serial.println("Uso: red auto | 4g | 2g   (el A7670SA no tiene 3G)");
+      return true;
+    }
+  } else if (cmd == "apn") {
+    cfg.apn = (arg == "auto" || arg == "-") ? String("") : arg;
   } else if (cmd == "bateria") {
     cfg.battery = arg == "si" || arg == "1";
   } else if (cmd == "borrar") {
@@ -113,5 +142,6 @@ bool configCommand(const String &raw) {
   }
   Serial.println(configSave() ? "Guardado." : "ERROR al guardar en flash");
   configPrint();
+  if ((cmd == "red" || cmd == "apn" || cmd == "borrar") && onNetConfigChanged) onNetConfigChanged();
   return true;
 }

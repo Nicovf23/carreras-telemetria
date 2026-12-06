@@ -1,4 +1,5 @@
 #include "modem.h"
+#include "config.h"
 
 Modem modem;
 
@@ -16,6 +17,16 @@ void Modem::openUart(bool swapped) {
   nrf_gpio_cfg_input(g_ADigitalPinMap[rx], NRF_GPIO_PIN_PULLUP);
 }
 
+static int64_t daysFromCivil(int y, unsigned m, unsigned d);
+
+/** Mensajes que el A7670SA emite solo al arrancar: si aparecen sin haberlo pedido, se reinició. */
+void Modem::noteLine(const String &line) {
+  if (line.indexOf("ATREADY") >= 0 || line == "RDY" || line == "PB DONE") {
+    if (!rebooted_) reboots++;
+    rebooted_ = true;
+  }
+}
+
 bool Modem::waitFor(const char *token, uint32_t timeoutMs, String *collected) {
   String line;
   uint32_t t0 = millis();
@@ -25,6 +36,7 @@ bool Modem::waitFor(const char *token, uint32_t timeoutMs, String *collected) {
       if (c == '\n') {
         line.trim();
         if (line.length()) {
+          noteLine(line);
           if (collected) *collected += line + "\n";
           if (line.startsWith(token)) return true;
           if (line == "ERROR" || line.startsWith("+CME ERROR")) return false;
@@ -47,7 +59,20 @@ bool Modem::waitFor(const char *token, uint32_t timeoutMs, String *collected) {
 }
 
 bool Modem::cmd(const String &c, uint32_t timeoutMs, String *resp, const char *expect) {
-  while (Serial1.available()) Serial1.read();  // descarta restos
+  // Descarta restos, pero fijándose en si son mensajes de arranque del módem
+  String junk;
+  while (Serial1.available()) {
+    char ch = Serial1.read();
+    if (ch == '\n') {
+      junk.trim();
+      noteLine(junk);
+      junk = "";
+    } else if (ch != '\r' && junk.length() < 64) {
+      junk += ch;
+    }
+  }
+  junk.trim();
+  if (junk.length()) noteLine(junk);
   Serial1.print(c);
   Serial1.print("\r\n");
   return waitFor(expect, timeoutMs, resp);
@@ -59,18 +84,7 @@ bool Modem::begin(bool &swapped, uint32_t timeoutMs) {
     openUart(swapped);
     for (int i = 0; i < 3; i++) {
       if (cmd("AT", 700)) {
-        cmd("ATE0");
-        cmd("AT+CMEE=1");
-        // GNSS: GPS+GLONASS+Galileo (modo por defecto del A7670SA) y encendido
-        String r;
-        if (cmd("AT+CGNSSPWR?", 2000, &r) && r.indexOf("+CGNSSPWR: 1") < 0) {
-          cmd("AT+CGNSSPWR=1", 3000);
-          waitFor("+CGNSSPWR: READY!", 15000, nullptr);
-        }
-        // TLS con SNI: sin SNI el saludo TLS falla (error 715) en servidores tipo Render
-        cmd("AT+CSSLCFG=\"sslversion\",0,4");
-        cmd("AT+CSSLCFG=\"authmode\",0,0");  // TODO producción: cargar CA y usar authmode 1
-        cmd("AT+CSSLCFG=\"enableSNI\",0,1");
+        configure();
         return true;
       }
     }
@@ -79,28 +93,124 @@ bool Modem::begin(bool &swapped, uint32_t timeoutMs) {
   return false;
 }
 
+void Modem::configure() {
+  cmd("ATE0");
+  cmd("AT+CMEE=1");
+  cmd("AT+CTZU=1");  // hora automática de la red (para los latidos sin GPS)
+  // Red: 2 = automático (4G y, si no hay, 2G) · 38 = solo LTE · 13 = solo GSM. El A7670SA no tiene 3G.
+  cmd(String("AT+CNMP=") + (cfg.net == NET_4G ? "38" : cfg.net == NET_2G ? "13" : "2"), 5000);
+  // APN: vacío = el que entrega la red. En 2G suele hacer falta ponerlo a mano.
+  if (cfg.apn.length()) cmd("AT+CGDCONT=1,\"IP\",\"" + cfg.apn + "\"", 3000);
+  // Si el módem quedó en "no buscar red" (+COPS=2 o selección manual), vuelve a automático.
+  String r;
+  if (cmd("AT+COPS?", 3000, &r) && (r.indexOf("+COPS: 1") >= 0 || r.indexOf("+COPS: 2") >= 0)) cmd("AT+COPS=0", 5000);
+  // GNSS: GPS+GLONASS+Galileo (modo por defecto del A7670SA) y encendido
+  r = "";
+  if (cmd("AT+CGNSSPWR?", 2000, &r) && r.indexOf("+CGNSSPWR: 1") < 0) {
+    cmd("AT+CGNSSPWR=1", 3000);
+    waitFor("+CGNSSPWR: READY!", 15000, nullptr);
+  }
+  // TLS con SNI: sin SNI el saludo TLS falla (error 715) en servidores tipo Render
+  cmd("AT+CSSLCFG=\"sslversion\",0,4");
+  cmd("AT+CSSLCFG=\"authmode\",0,0");  // TODO producción: cargar CA y usar authmode 1
+  cmd("AT+CSSLCFG=\"enableSNI\",0,1");
+  rebooted_ = false;
+}
+
+bool Modem::alive() {
+  for (int i = 0; i < 3; i++)
+    if (cmd("AT", 1000)) return true;
+  return false;
+}
+
 bool Modem::ensureGnss() {
   String r;
   if (!cmd("AT+CGNSSPWR?", 2000, &r) || r.indexOf("+CGNSSPWR: 0") < 0) return false;
-  cmd("ATE0");
-  cmd("AT+CGNSSPWR=1", 3000);
-  waitFor("+CGNSSPWR: READY!", 15000, nullptr);
-  // La configuración TLS también se pierde con el reinicio
-  cmd("AT+CSSLCFG=\"sslversion\",0,4");
-  cmd("AT+CSSLCFG=\"authmode\",0,0");
-  cmd("AT+CSSLCFG=\"enableSNI\",0,1");
+  configure();  // se reinició: GNSS, TLS, red y APN se perdieron
   return true;
 }
 
-bool Modem::registered() {
-  String r;
-  if (!cmd("AT+CEREG?", 2000, &r)) return false;
-  // +CEREG: <n>,<stat>  → 1 = red propia, 5 = itinerancia
-  int i = r.indexOf("+CEREG:");
-  if (i < 0) return false;
+/** Lee <stat> de una respuesta "+CxREG: <n>,<stat>". -1 si no está. */
+static int regField(const String &r, const char *tag) {
+  int i = r.indexOf(tag);
+  if (i < 0) return -1;
   int comma = r.indexOf(',', i);
-  int stat = r.substring(comma + 1).toInt();
-  return stat == 1 || stat == 5;
+  if (comma < 0) return -1;
+  return r.substring(comma + 1).toInt();
+}
+
+int Modem::regStat() {
+  String r;
+  int best = -1;
+  const char *q[] = {"AT+CEREG?", "AT+CGREG?", "AT+CREG?"};
+  const char *t[] = {"+CEREG:", "+CGREG:", "+CREG:"};
+  for (int k = 0; k < 3; k++) {
+    r = "";
+    if (!cmd(q[k], 2000, &r)) continue;
+    int st = regField(r, t[k]);
+    if (st == 1 || st == 5) return st;
+    if (st > best) best = st;
+  }
+  return best < 0 ? 0 : best;
+}
+
+String Modem::netType() {
+  String r;
+  if (!cmd("AT+CPSI?", 2000, &r)) return "";
+  int i = r.indexOf("+CPSI:");
+  if (i < 0) return "";
+  String t = r.substring(i + 6, r.indexOf(',', i));
+  t.trim();
+  if (t.startsWith("LTE")) return "LTE";
+  if (t.startsWith("GSM")) return "GSM";
+  return "";
+}
+
+bool Modem::ensureData() {
+  String r;
+  if (cmd("AT+CGATT?", 3000, &r) && r.indexOf("+CGATT: 0") >= 0) cmd("AT+CGATT=1", 30000);
+  r = "";
+  if (cmd("AT+CGACT?", 3000, &r) && r.indexOf("+CGACT: 1,1") < 0) return cmd("AT+CGACT=1,1", 30000);
+  return true;
+}
+
+void Modem::radioReset() {
+  cmd("AT+CFUN=0", 15000);
+  delay(2000);
+  cmd("AT+CFUN=1", 15000);
+}
+
+bool Modem::hardReset() {
+  uint32_t before = reboots;  // este reinicio lo pedimos nosotros: no cuenta como espontáneo
+  cmd("AT+CRESET", 3000);
+  // Tarda ~15-25 s en volver; se espera su mensaje de arranque y luego que responda a AT.
+  waitFor("PB DONE", 35000, nullptr);
+  uint32_t t0 = millis();
+  while (millis() - t0 < 15000) {
+    if (cmd("AT", 1000)) {
+      configure();
+      reboots = before;
+      return true;
+    }
+  }
+  return false;
+}
+
+bool Modem::networkUtcMs(uint64_t &ms) {
+  String r;
+  if (!cmd("AT+CCLK?", 2000, &r)) return false;
+  // +CCLK: "yy/MM/dd,hh:mm:ss±zz"  (zz en cuartos de hora, hora local)
+  int i = r.indexOf("+CCLK: \"");
+  if (i < 0) return false;
+  String v = r.substring(i + 8);
+  if (v.length() < 20) return false;
+  int yy = v.substring(0, 2).toInt(), mo = v.substring(3, 5).toInt(), dd = v.substring(6, 8).toInt();
+  int hh = v.substring(9, 11).toInt(), mi = v.substring(12, 14).toInt(), ss = v.substring(15, 17).toInt();
+  int tz = v.substring(18, 20).toInt() * (v[17] == '-' ? -1 : 1);
+  if (yy < 25 || mo < 1 || mo > 12 || dd < 1) return false;  // reloj sin ajustar (arranca en 1970/2000)
+  int64_t secs = daysFromCivil(2000 + yy, mo, dd) * 86400 + hh * 3600 + mi * 60 + ss - (int64_t)tz * 15 * 60;
+  ms = (uint64_t)secs * 1000;
+  return true;
 }
 
 int Modem::rssiDbm() {
@@ -202,6 +312,9 @@ int Modem::httpPostJson(const String &url, const String &bearer, const String &b
   if (!cmd("AT+HTTPINIT", 5000)) return -1;
   int code = -2;
   String r;
+  // Tiempos de espera acotados (si el firmware del módem no los admite, se ignora)
+  cmd("AT+HTTPPARA=\"CONNECTTO\",30");
+  cmd("AT+HTTPPARA=\"RECVTO\",30");
   if (cmd("AT+HTTPPARA=\"URL\",\"" + url + "\"") && cmd("AT+HTTPPARA=\"CONTENT\",\"application/json\"") &&
       cmd("AT+HTTPPARA=\"USERDATA\",\"Authorization: Bearer " + bearer + "\"") &&
       (!url.startsWith("https://") || cmd("AT+HTTPPARA=\"SSLCFG\",0")) &&
@@ -209,7 +322,7 @@ int Modem::httpPostJson(const String &url, const String &bearer, const String &b
     Serial1.print(body);
     if (waitFor("OK", 10000, nullptr) && cmd("AT+HTTPACTION=1", 5000)) {
       // +HTTPACTION: <method>,<status|errcode>,<datalen>
-      if (waitFor("+HTTPACTION:", 90000, &r)) {
+      if (waitFor("+HTTPACTION:", 75000, &r)) {
         int i = r.indexOf("+HTTPACTION:");
         int c1 = r.indexOf(',', i);
         code = r.substring(c1 + 1).toInt();
