@@ -353,6 +353,7 @@ void setup() {
   onNetConfigChanged = applyNetConfig;
   onHrConfigChanged = sensoresAplicarConfig;
   if (!cfg.token.length() || !cfg.url.length()) Serial.println("AVISO: falta 'token' o 'url'. Los datos se guardan pero no se envian.");
+  sensoresBegin();  // antes de todo lo demás: arranca la SoftDevice Bluetooth
   restoreBuffer();
 
   bool swapped = cfg.uartSwapped;
@@ -362,7 +363,6 @@ void setup() {
     configSave();
   }
   Serial.println(modemOk ? "[modem] OK" : "[modem] NO RESPONDE: revisa cableado y alimentacion (docs/conexiones.md)");
-  sensoresBegin();
   noRegSince = millis();
 }
 

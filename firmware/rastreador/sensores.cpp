@@ -53,23 +53,30 @@ static void onDisconnect(uint16_t, uint8_t) {
   connected = false;
 }
 
+/** La SoftDevice se arranca siempre al inicio (como en los ejemplos de Adafruit); el pulsómetro solo escanea si está activado. */
+static void bleInit() {
+  if (bleStarted) return;
+  Serial.println("[pulso] iniciando Bluetooth...");
+  Serial.flush();
+  Bluefruit.begin(0, 1);  // 0 periféricos, 1 central
+  Bluefruit.setName("Teletrack");
+  Bluefruit.autoConnLed(false);
+  hrms.begin();
+  hrmc.setNotifyCallback(onHr);
+  hrmc.begin();
+  Bluefruit.Central.setConnectCallback(onConnect);
+  Bluefruit.Central.setDisconnectCallback(onDisconnect);
+  Bluefruit.Scanner.setRxCallback(onScan);
+  Bluefruit.Scanner.restartOnDisconnect(true);  // si se pierde la banda, vuelve a buscarla
+  Bluefruit.Scanner.setInterval(160, 80);
+  Bluefruit.Scanner.filterUuid(hrms.uuid);
+  Bluefruit.Scanner.useActiveScan(false);
+  bleStarted = true;
+  Serial.println("[pulso] Bluetooth listo");
+}
+
 static void bleStart() {
-  if (!bleStarted) {
-    Bluefruit.begin(0, 1);  // 0 periféricos, 1 central
-    Bluefruit.setName("Teletrack");
-    Bluefruit.autoConnLed(false);
-    hrms.begin();
-    hrmc.setNotifyCallback(onHr);
-    hrmc.begin();
-    Bluefruit.Central.setConnectCallback(onConnect);
-    Bluefruit.Central.setDisconnectCallback(onDisconnect);
-    Bluefruit.Scanner.setRxCallback(onScan);
-    Bluefruit.Scanner.restartOnDisconnect(true);  // si se pierde la banda, vuelve a buscarla
-    Bluefruit.Scanner.setInterval(160, 80);
-    Bluefruit.Scanner.filterUuid(hrms.uuid);
-    Bluefruit.Scanner.useActiveScan(false);
-    bleStarted = true;
-  }
+  bleInit();
   if (!Bluefruit.Scanner.isRunning() && !connected) Bluefruit.Scanner.start(0);
 }
 
@@ -92,6 +99,7 @@ void sensoresAplicarConfig() {
 }
 
 void sensoresBegin() {
+  bleInit();
   if (cfg.hrBle) sensoresAplicarConfig();
   else Serial.println("[pulso] sin pulsometro (activalo con 'pulso ble' si el corredor lleva uno)");
 }

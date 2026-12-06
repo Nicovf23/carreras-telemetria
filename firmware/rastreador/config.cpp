@@ -25,7 +25,16 @@ static void defaults() {
   cfg.battery = false;
 }
 
-static void applyKey(const String &k, const String &v) {
+/** Quita caracteres invisibles (p. ej. el Ctrl+V que algunas terminales envían al pegar). */
+static String clean(const String &v) {
+  String o;
+  for (unsigned i = 0; i < v.length(); i++)
+    if (v[i] > 32 && v[i] < 127) o += v[i];
+  return o;
+}
+
+static void applyKey(const String &k, const String &rawV) {
+  String v = (k == "token" || k == "url" || k == "apn" || k == "hrmac") ? clean(rawV) : rawV;
   if (k == "token") cfg.token = v;
   else if (k == "url") cfg.url = v;
   else if (k == "apn") cfg.apn = v;
@@ -107,6 +116,7 @@ bool configCommand(const String &raw) {
   String arg = sp > 0 ? line.substring(sp + 1) : String("");
   arg.trim();
   cmd.toLowerCase();
+  if (cmd == "token" || cmd == "url" || cmd == "apn") arg = clean(arg);
 
   if (cmd == "token") {
     // Formato del token generado por la plataforma: SERIE.SECRETO
