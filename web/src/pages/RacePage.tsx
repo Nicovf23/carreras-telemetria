@@ -123,7 +123,7 @@ function SelectedRider({ r, now, slug, snapshot }: { r: LiveRow; now: number | n
       </dl>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-200 pt-3 text-xs dark:border-tv-700">
-        {r.status === 'finished' ? <span className="muted">En meta</span> : <FreshnessBadge f={r.freshness} />}
+        {r.status === 'finished' ? <span className="muted">En meta</span> : <FreshnessBadge f={r.freshness} seenAt={r.device?.lastSeenAt} />}
         {r.device?.battery !== null && r.device?.battery !== undefined && (
           <span className="muted flex items-center gap-1">
             <IconBattery className="size-3.5" /> {Math.round(r.device.battery)}%

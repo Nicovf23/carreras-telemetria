@@ -21,7 +21,20 @@ export function FreshnessDot({ f, className = '' }: { f: Freshness; className?: 
   return <span className={`inline-block size-2.5 shrink-0 ${FRESH_COLOR[f]} ${f === 'live' ? 'pulse-dot' : ''} ${className}`} aria-hidden />;
 }
 
-export function FreshnessBadge({ f, detail }: { f: Freshness; detail?: string }) {
+/**
+ * Estado de la señal. Si no hay posición GPS reciente pero el rastreador sí contactó con el
+ * servidor hace poco (latido), se muestra «Conectado · sin GPS» en lugar de «Conexión perdida».
+ */
+export function FreshnessBadge({ f, detail, seenAt }: { f: Freshness; detail?: string; seenAt?: string | null }) {
+  const recentlySeen = !!seenAt && Date.now() - Date.parse(seenAt) < 90_000;
+  if (f !== 'live' && f !== 'delayed' && recentlySeen) {
+    return (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs" title={detail ?? 'El rastreador está conectado, pero aún no tiene posición GPS'}>
+        <FreshnessDot f="delayed" />
+        <span>Conectado · sin GPS</span>
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs" title={detail}>
       <FreshnessDot f={f} />

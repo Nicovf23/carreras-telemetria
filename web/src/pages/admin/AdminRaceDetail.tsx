@@ -1028,7 +1028,7 @@ function MonitorTab({ detail }: { detail: Detail }) {
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">{r.device?.serial ?? <span className="muted font-sans">—</span>}</td>
                   <td className="px-3 py-2">
-                    <FreshnessBadge f={r.freshness} />
+                    <FreshnessBadge f={r.freshness} seenAt={r.device?.lastSeenAt} />
                   </td>
                   <td className="px-3 py-2 text-xs">{r.device?.lastSeenAt ? formatAge(now - Date.parse(r.device.lastSeenAt)) : '—'}</td>
                   <td className={`tnum px-3 py-2 text-right ${r.device?.battery != null && r.device.battery < 15 ? 'font-semibold text-red-600' : ''}`}>

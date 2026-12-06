@@ -157,7 +157,7 @@ export function RiderPage() {
               <p className="muted text-sm">Todavía no ha pasado por ningún punto de control.</p>
             )}
             <div className="mt-4 space-y-1 border-t border-neutral-200 pt-3 text-xs dark:border-tv-700">
-              <FreshnessBadge f={p.freshness} />
+              <FreshnessBadge f={p.freshness} seenAt={p.device?.lastSeenAt} />
               <p className="muted">Última posición: {p.lastFixAt ? formatAge(now - Date.parse(p.lastFixAt)) : 'sin datos'}</p>
               <p className="muted">Posiciones registradas: {data.track.length}</p>
             </div>
